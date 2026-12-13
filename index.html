@@ -121,6 +121,18 @@ nav.tabs a.on{color:var(--acd);font-weight:700}
 .danger-t{color:var(--bad)}
 .monthnav{display:flex;align-items:center;justify-content:space-between;margin:6px 20px 0;background:var(--card);border-radius:14px;padding:6px}
 .monthnav b{font-size:15px}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--warnt);color:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6}
+.note svg{flex-shrink:0;margin-top:2px}
+.note .nt{flex:1;white-space:pre-line;color:#7A2E0E}
+.note b{display:block;font-size:12px;color:var(--warn)}
+.chip.nb{background:var(--warnt);color:var(--warn);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addnote{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border-radius:12px;border:1.5px dashed #F5C08A;background:transparent;color:var(--warn);font-weight:600;font-size:14px}
+.lockcard{margin:12px 20px 0;background:var(--ink);color:#fff;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.lockcard .l{font-size:13px;color:#C9CED6}
+.lockcard .v{font-size:28px;font-weight:700}
+.lockcard .kv{border-color:#2B3444;color:#fff}.lockcard .kv span{color:#C9CED6}
+.lockbtn{border:none;background:#2B3444;color:#fff;border-radius:10px;min-height:40px;padding:0 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.pin{letter-spacing:10px;text-align:center;font-size:24px!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -187,6 +199,8 @@ const ICON={
  groups:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
  students:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg>',
  money:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>',
+ pin:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+ lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
  shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg>'
 };
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
@@ -294,12 +308,53 @@ function collectFor(stid){const st=studentById(stid);const list=unpaidOf(stid).s
       const now=Date.now();await putMany('attendance',list.filter(a=>ids.includes(a.id)).map(a=>Object.assign({},a,{paid:true,amount:sessionPrice(a),paidAt:now})));
       closeSheet();toast('اتسجل الدفع');render();};});}
 
+/* ملاحظة للحصة الجاية (مراجعة / امتحان / ...) */
+function noteForm(gid){const g=groupById(gid);const cur=(g.nextNote&&g.nextNote.text)||'';
+  const quick=['مراجعة','امتحان','تسليم واجب','شرح درس جديد'];
+  sheet(`<h3>ملاحظة للحصة الجاية</h3><p class="hint" style="margin:-6px 0 12px">${esc(groupTitle(g))} — هتظهر في الرئيسية وفي صفحة المجموعة لحد ما تسجّل الحصة الجاية.</p>
+  <div class="fld"><label>اختيار سريع</label><div class="seg" id="nq">${quick.map(q=>`<button type="button" data-v="${q}">${q}</button>`).join('')}</div></div>
+  <div class="fld"><label for="nTxt">الملاحظة</label><textarea id="nTxt" placeholder="مثلًا: مراجعة على الوحدة الأولى">${esc(cur)}</textarea></div>
+  <div class="acts"><button class="btn sec2" id="nC">إلغاء</button><button class="btn" id="nOk">حفظ</button></div>
+  ${cur?'<button class="btn danger full" id="nDel" style="margin-top:10px">مسح الملاحظة</button>':''}`,el=>{
+    const ta=el.querySelector('#nTxt');
+    el.querySelector('#nq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;ta.value=ta.value.trim()?ta.value.trim()+' — '+v:v;ta.focus();});
+    el.querySelector('#nC').onclick=closeSheet;
+    el.querySelector('#nOk').onclick=async()=>{const t=ta.value.trim();if(!t){toast('اكتب الملاحظة');return;}
+      await put('groups',Object.assign({},g,{nextNote:{text:t,createdAt:Date.now()}}));closeSheet();toast('اتحفظت الملاحظة');rerenderKeep();};
+    const d=el.querySelector('#nDel');if(d)d.onclick=async()=>{const o=Object.assign({},g);delete o.nextNote;await put('groups',o);closeSheet();toast('اتمسحت الملاحظة');rerenderKeep();};});}
+function noteBox(g,label){if(!g.nextNote)return'';return `<div class="note">${ICON.pin}<div class="nt"><b>${esc(label||'الحصة الجاية')}</b>${esc(g.nextNote.text)}</div><button class="mini" style="background:#fff;color:var(--warn)" data-act="note" data-id="${g.id}">تعديل</button></div>`;}
+
+/* إجمالي الإيرادات بباسورد */
+const revPin=()=>String(S.settings.revenuePin||'1111');
+function askPin(){sheet(`<h3>${ICON.lock} إجمالي الإيرادات</h3><div class="fld"><label for="pinIn">اكتب الباسورد</label><input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+  <div class="acts"><button class="btn sec2" id="pC">إلغاء</button><button class="btn" id="pOk">فتح</button></div>`,el=>{
+    const i=el.querySelector('#pinIn');setTimeout(()=>i.focus(),250);
+    const ok=()=>{if(i.value===revPin()){ui.revOpen=true;closeSheet();rerenderKeep();}else{i.value='';toast('الباسورد غلط');i.focus();}};
+    el.querySelector('#pOk').onclick=ok;i.addEventListener('keydown',e=>{if(e.key==='Enter')ok();});el.querySelector('#pC').onclick=closeSheet;});}
+function changePin(){sheet(`<h3>تغيير باسورد الإيرادات</h3>
+  <div class="fld"><label for="p0">الباسورد الحالي</label><input id="p0" class="pin" type="password" inputmode="numeric" autocomplete="off"></div>
+  <div class="fld"><label for="p1">الباسورد الجديد</label><input id="p1" class="pin" type="password" inputmode="numeric" autocomplete="off"></div>
+  <div class="fld"><label for="p2">تأكيد الباسورد الجديد</label><input id="p2" class="pin" type="password" inputmode="numeric" autocomplete="off"></div>
+  <div class="acts"><button class="btn sec2" id="cpC">إلغاء</button><button class="btn" id="cpOk">حفظ</button></div>`,el=>{
+    el.querySelector('#cpC').onclick=closeSheet;
+    el.querySelector('#cpOk').onclick=async()=>{const a=el.querySelector('#p0').value,b=el.querySelector('#p1').value,c=el.querySelector('#p2').value;
+      if(a!==revPin()){toast('الباسورد الحالي غلط');return;}if(b.length<4){toast('الباسورد الجديد لازم ٤ أرقام على الأقل');return;}if(b!==c){toast('التأكيد مش زي الباسورد الجديد');return;}
+      await setSetting('revenuePin',b);closeSheet();toast('اتغيّر الباسورد ✓');};});}
+function revenueCard(){if(!ui.revOpen)return `<div class="lockcard"><div class="row"><div class="grow"><div class="l">إجمالي الإيرادات كلها</div><div class="v" style="letter-spacing:4px">••••••</div></div><button class="lockbtn" data-act="revOpen">${ICON.lock} عرض</button></div></div>`;
+  const paid=S.attendance.filter(a=>a.paid);const total=paid.reduce((x,a)=>x+(Number(a.amount)||0),0);
+  const bySub={},byYear={};paid.forEach(a=>{const g=groupById(a.groupId);const k=g?g.subject:'أخرى';bySub[k]=(bySub[k]||0)+(Number(a.amount)||0);
+    const y=a.paidAt?new Date(a.paidAt).getFullYear():Number(a.date.slice(0,4));byYear[y]=(byYear[y]||0)+(Number(a.amount)||0);});
+  const first=S.sessions.map(s=>s.date).sort()[0];
+  return `<div class="lockcard"><div class="row"><div class="grow"><div class="l">إجمالي الإيرادات كلها${first?' من '+esc(fmtDate(first)):''}</div><div class="v">${money(total)}</div></div><button class="lockbtn" data-act="revClose">${ICON.lock} قفل</button></div>
+   <div>${Object.entries(bySub).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join('')}
+   ${Object.keys(byYear).length>1?Object.entries(byYear).sort().map(([k,v])=>`<div class="kv"><span>سنة ${String(k)}</span><b>${money(v)}</b></div>`).join(''):''}</div></div>`;}
+
 /* ================= الشاشات ================= */
 const app=document.getElementById('app');
 let route='#home';let ui={gFilter:'all',sQuery:'',month:null};
 let draft=null; // مسودة الحصة الحالية
 function go(h){if(location.hash===h)render();else location.hash=h;}
-window.addEventListener('hashchange',()=>{draft=null;render();});
+window.addEventListener('hashchange',()=>{draft=null;ui.revOpen=false;render();});
 
 function tabs(active){const t=[['#home','الرئيسية','home'],['#groups','المجموعات','groups'],['#students','الطلاب','students'],['#accounts','الحسابات','money']];
   return `<nav class="tabs"><div class="in">${t.map(([h,l,i])=>`<a href="${h}" class="${active===h?'on':''}">${ICON[i]}${l}</a>`).join('')}</div></nav>`;}
@@ -308,7 +363,7 @@ function groupCard(g,dateKey){const tm=fmtTime(g.time);const cnt=studentsOf(g.id
   if(dateKey){const ss=sessionFor(g.id,dateKey);status=ss?'<span class="st" style="color:var(--ok)">اتسجلت ✓</span>':'<span class="st" style="color:var(--warn)">لسه</span>';}
   else status=`<span class="hint">${esc((g.days||[]).map(d=>DAYS[d]).join('، ')||'بدون أيام')}</span>`;
   return `<button class="card" data-go="#group/${g.id}"><div class="tile ${g.subject==='دراسات'?'ds':''}">${tm.t}<small>${tm.p}</small></div>
-   <div class="grow"><div class="cname">${esc(groupTitle(g))}</div><div class="meta"><span class="chip">${levelBars(g)} ${esc(groupKind(g))}</span><span>${N(cnt)} طالب</span></div></div>${dkeyStatusWrap(status)}</button>`;}
+   <div class="grow"><div class="cname">${esc(groupTitle(g))}</div><div class="meta"><span class="chip">${levelBars(g)} ${esc(groupKind(g))}</span><span>${N(cnt)} طالب</span></div>${g.nextNote?`<div class="meta"><span class="chip nb">الحصة الجاية: ${esc(g.nextNote.text)}</span></div>`:''}</div>${dkeyStatusWrap(status)}</button>`;}
 const dkeyStatusWrap=s=>`<div style="flex-shrink:0;text-align:left;max-width:90px">${s}</div>`;
 
 function backupBanner(){const lb=S.settings.lastBackup;const has=S.students.length||S.groups.length;if(!has)return'';
@@ -349,7 +404,8 @@ function vGroup(id){const g=groupById(id);if(!g)return vMissing();const sts=stud
    <div class="grow"><div class="ttl">${esc(groupTitle(g))}</div><div class="sub">${esc(groupKind(g))} · ${esc((g.days||[]).map(d=>DAYS[d]).join('، ')||'بدون أيام')} · ${tm.t} ${tm.p}</div></div>
    <button class="iconbtn" data-act="editGroup" data-id="${id}" aria-label="تعديل المجموعة">${ICON.edit}</button></div>
    <div class="pricebar"><span class="sub" style="color:var(--acd)">سعر الحصة</span><b>${money(g.price)}</b></div></div>
-  <div style="padding:14px 20px 0"><button class="btn full" data-go="#session/${id}">${ts?'تعديل حصة النهارده':'تسجيل حصة النهارده'}</button></div>
+  <div style="padding:14px 20px 0;display:flex;flex-direction:column;gap:10px"><button class="btn full" data-go="#session/${id}">${ts?'تعديل حصة النهارده':'تسجيل حصة النهارده'}</button>
+   ${g.nextNote?noteBox(g):`<button class="addnote" data-act="note" data-id="${id}">+ ملاحظة للحصة الجاية (مراجعة، امتحان…)</button>`}</div>
   <div class="sec"><h2>الطلاب (${N(sts.length)})</h2><button class="link" data-act="addToGroup" data-id="${id}">+ إضافة طلاب</button></div>
   ${sts.length?`<div class="list">${sts.map(s=>{const u=unpaidOf(s.id).length;return `<div class="srow"><button class="avatar" style="border:none" data-go="#student/${s.id}" aria-label="ملف ${esc(s.name)}">${esc(s.name.charAt(0))}</button>
     <button class="nm" style="all:unset;flex:1;font-weight:600;cursor:pointer" data-go="#student/${s.id}">${esc(s.name)}${u?`<div class="hint" style="color:var(--warn)">عليه ${N(u)} حصة</div>`:''}</button>
@@ -357,7 +413,7 @@ function vGroup(id){const g=groupById(id);if(!g)return vMissing();const sts=stud
    `<div class="empty">المجموعة فاضية.<button class="btn" data-act="addToGroup" data-id="${id}">+ إضافة طلاب</button></div>`}
   <div class="sec"><h2>الحصص السابقة</h2></div>
   ${sess.length?`<div class="box">${sess.slice(0,30).map(s=>{const at=attOf(s.id);const p=at.filter(a=>a.present).length;const col=at.filter(a=>a.paid).reduce((x,a)=>x+(Number(a.amount)||0),0);
-    return `<button class="hist" style="all:unset;display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--soft);cursor:pointer" data-go="#session/${id}/${s.id}"><span><b style="font-weight:600">${esc(fmtDate(s.date))}</b><div class="hint">${N(p)} حاضر من ${N(at.length)}</div></span><span style="color:var(--acd);font-weight:700">${money(col)}</span></button>`;}).join('')}</div>`:'<div class="empty">لسه مفيش حصص متسجلة.</div>'}
+    return `<button class="hist" style="all:unset;display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--soft);cursor:pointer" data-go="#session/${id}/${s.id}"><span><b style="font-weight:600">${esc(fmtDate(s.date))}</b><div class="hint">${N(p)} حاضر من ${N(at.length)}</div>${s.note?`<span class="chip nb" style="display:inline-block;margin-top:4px">${esc(s.note)}</span>`:''}</span><span style="color:var(--acd);font-weight:700">${money(col)}</span></button>`;}).join('')}</div>`:'<div class="empty">لسه مفيش حصص متسجلة.</div>'}
   <div style="height:20px"></div>${tabs('#groups')}`;}
 
 function vSession(gid,sid){const g=groupById(gid);if(!g)return vMissing();
@@ -367,7 +423,8 @@ function vSession(gid,sid){const g=groupById(gid);if(!g)return vMissing();
     const prev=s?attOf(s.id):[];
     const ids=new Set(studentsOf(gid).map(x=>x.id));prev.forEach(a=>ids.add(a.studentId));
     const entries={};[...ids].forEach(i=>{const a=prev.find(x=>x.studentId===i);entries[i]={present:a?a.present:null,paid:a?a.paid:false};});
-    draft={gid,sid:s&&s.id,date:base.date,price:Number(base.price)||0,entries,dirty:false};}
+    const nn=!s&&g.nextNote?g.nextNote:null;
+    draft={gid,sid:s&&s.id,date:base.date,price:Number(base.price)||0,entries,dirty:false,note:s?(s.note||''):(nn?nn.text:''),noteFrom:nn?nn.createdAt:null};}
   const d=draft;const list=Object.keys(d.entries).map(id=>studentById(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   const E=d.entries;const pc=list.filter(x=>E[x.id].present===true).length,ac=list.filter(x=>E[x.id].present===false).length,pd=list.filter(x=>E[x.id].present&&E[x.id].paid).length;
   return `<div class="topbar"><div class="row"><button class="iconbtn" data-back aria-label="رجوع">${ICON.back}</button>
@@ -375,12 +432,14 @@ function vSession(gid,sid){const g=groupById(gid);if(!g)return vMissing();
    <button class="iconbtn" data-act="sessDate" aria-label="تغيير التاريخ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
    <div class="pricebar"><span class="sub" style="color:var(--acd)">سعر الحصة</span><div class="row"><b>${money(d.price)}</b><button class="mini" data-act="sessPrice">تعديل</button></div></div>
    <div class="counts"><div class="c-ok"><b>${N(pc)}</b> حاضر</div><div class="c-bad"><b>${N(ac)}</b> غايب</div><div class="c-blue"><b>${N(pd)}</b> دفعوا</div></div></div>
+  ${d.note?`<div style="padding:12px 16px 0"><div class="note">${ICON.pin}<div class="nt"><b>الحصة دي</b>${esc(d.note)}</div></div></div>`:''}
   ${list.length?`<div class="sec" style="padding-top:12px"><span class="hint">${N(list.length-pc-ac)} لسه ما اتعلّمش</span><button class="link" data-act="allPresent">الكل حاضر</button></div>
   <div class="list">${list.map(x=>{const e=E[x.id];const pcls=e.present===true?'p':e.present===false?'a':'u';const plab=e.present===true?'حاضر':e.present===false?'غايب':'—';
    return `<div class="srow"><div class="avatar">${esc(x.name.charAt(0))}</div><div class="nm">${esc(x.name)}</div>
     <button class="tg ${pcls}" data-act="tp" data-id="${x.id}">${plab}</button>
     <button class="tg ${e.present?(e.paid?'paid':'unpaid'):'ph'}" data-act="tpay" data-id="${x.id}" ${e.present?'':'tabindex="-1" aria-hidden="true"'}>${e.paid?'دفع':'لم يدفع'}</button></div>`;}).join('')}</div>`:
    `<div class="empty">مفيش طلاب في المجموعة.<button class="btn" data-act="addToGroup" data-id="${gid}">+ إضافة طلاب</button></div>`}
+  <div style="padding:14px 20px 0">${g.nextNote&&g.nextNote.createdAt!==d.noteFrom?noteBox(g):`<button class="addnote" data-act="note" data-id="${gid}">+ ملاحظة للحصة الجاية (مراجعة، امتحان…)</button>`}</div>
   <div style="height:110px"></div>
   <div class="footer"><div class="in"><div class="grow"><div class="l">محصّل الحصة</div><div class="v">${money(pd*d.price)}</div></div><button class="btn" data-act="saveSession">حفظ الحصة</button></div></div>`;}
 
@@ -422,6 +481,8 @@ function vAccounts(){const now=new Date();if(!ui.month)ui.month=now.getFullYear(
   const dl=Object.entries(debtors).map(([id,l])=>({s:studentById(id),n:l.length,amt:l.reduce((x,a)=>x+sessionPrice(a),0)})).filter(x=>x.s).sort((a,b)=>b.amt-a.amt);
   const totalDebt=dl.reduce((x,d)=>x+d.amt,0);
   return `<div class="hdr"><div><div class="sub">الدخل والمستحقات</div><h1>الحسابات</h1></div></div>
+  ${revenueCard()}
+  <div class="sec" style="padding-bottom:0"><h2>الشهر</h2></div>
   <div class="monthnav"><button class="iconbtn" data-act="mPrev" aria-label="الشهر السابق">${ICON.back}</button><b>${MONTHS[mm-1]} ${N(y).replace(/٬/g,'')}</b><button class="iconbtn" data-act="mNext" aria-label="الشهر التالي" style="transform:scaleX(-1)">${ICON.back}</button></div>
   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat hi"><span class="l">المحصّل في الشهر</span><span class="v">${money(total)}</span></div><div class="stat"><span class="l">عدد الحصص</span><span class="v">${N(sessM)}</span></div></div>
   ${Object.keys(bySub).length?`<div class="box">${Object.entries(bySub).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join('')}</div>`:''}
@@ -440,6 +501,9 @@ function vSettings(){const lb=S.settings.lastBackup;
   <div class="box"><div class="fld"><label for="tName">اسم المدرس</label><input id="tName" value="${esc(S.settings.teacherName||'')}" placeholder="بيظهر في الترحيب"></div>
    <div class="fld" style="margin-bottom:6px"><label for="dPrice">سعر الحصة الافتراضي للمجموعات الجديدة</label><input id="dPrice" type="number" inputmode="numeric" value="${esc(S.settings.defaultPrice||50)}"></div>
    <button class="btn full" data-act="saveSettings">حفظ</button></div>
+  <div class="sec"><h2>باسورد الإيرادات</h2></div>
+  <div class="box"><p style="margin:0 0 12px;font-size:14px;line-height:1.8;color:var(--ink2)">بيقفل خانة "إجمالي الإيرادات كلها" في صفحة الحسابات. الباسورد المبدئي ١١١١.</p>
+   <button class="btn sec2 full" data-act="changePin">${ICON.lock} تغيير الباسورد</button></div>
   <div class="sec"><h2>الأرشيف</h2></div>
   <div class="box">${S.groups.filter(g=>g.archived).map(g=>`<div class="hist"><span>${esc(groupTitle(g))}</span><button class="mini" style="background:var(--act)" data-act="unarchG" data-id="${g.id}">استرجاع</button></div>`).join('')}
    ${S.students.filter(s=>s.archived).map(s=>`<div class="hist"><span>${esc(s.name)}</span><button class="mini" style="background:var(--act)" data-act="unarchS" data-id="${s.id}">استرجاع</button></div>`).join('')||'<div class="hint">الأرشيف فاضي.</div>'}</div>
@@ -469,6 +533,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-go]
    case'addToGroup':addExistingToGroup(id);break;
    case'move':moveStudent(id,el.dataset.g);break;
    case'collect':collectFor(id);break;
+   case'note':noteForm(id);break;
+   case'revOpen':askPin();break;
+   case'revClose':ui.revOpen=false;rerenderKeep();break;
+   case'changePin':changePin();break;
    case'tp':{const en=draft.entries[id];en.present=en.present===true?false:true;if(!en.present)en.paid=false;draft.dirty=true;rerenderKeep();break;}
    case'tpay':{const en=draft.entries[id];if(!en.present)break;en.paid=!en.paid;draft.dirty=true;rerenderKeep();break;}
    case'allPresent':Object.values(draft.entries).forEach(en=>{en.present=true;});draft.dirty=true;rerenderKeep();break;
@@ -491,8 +559,9 @@ async function saveSession(){const d=draft;const ids=Object.keys(d.entries);
   const unmarked=ids.filter(i=>d.entries[i].present===null&&studentById(i));
   if(unmarked.length&&!(await confirmBox('في طلاب ما اتعلّموش','عدد '+N(unmarked.length)+' طالب لسه ما اتحددش حضورهم — هيتسجلوا غياب. نكمّل؟','حفظ')))return;
   const sid=d.sid||uid();const old=S.sessions.find(x=>x.id===sid);
-  const sess={id:sid,groupId:d.gid,date:d.date,price:d.price,createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};
+  const sess={id:sid,groupId:d.gid,date:d.date,price:d.price,note:d.note||'',createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};
   await put('sessions',sess);
+  const gg=groupById(d.gid);if(gg&&gg.nextNote&&d.noteFrom&&gg.nextNote.createdAt===d.noteFrom){const o=Object.assign({},gg);delete o.nextNote;await put('groups',o);}
   const now=Date.now();const prevAtt=attOf(sid);
   const recs=ids.filter(i=>studentById(i)).map(i=>{const e=d.entries[i];const p=prevAtt.find(x=>x.studentId===i);const present=e.present===true;const paid=present&&e.paid;
     return {id:sid+'_'+i,sessionId:sid,groupId:d.gid,studentId:i,date:d.date,present,paid,amount:paid?d.price:0,paidAt:paid?(p&&p.paid&&p.paidAt?p.paidAt:now):null};});
@@ -516,7 +585,7 @@ async function importFile(f){if(!f)return;let data;try{data=JSON.parse(await f.t
   await loadAll();toast('اترجعت البيانات ✓');go('#home');}
 
 /* ================= التشغيل ================= */
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.0';
 (async()=>{try{db=await openDB();await loadAll();}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();

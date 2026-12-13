@@ -1,6 +1,6 @@
 // حصصي — Service Worker
 // غيّر رقم الإصدار مع كل تحديث علشان الكاش القديم يتمسح
-const CACHE = 'hesasy-v1.0.0';
+const CACHE = 'hesasy-v1.1.0';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
