@@ -84,8 +84,8 @@ button{cursor:pointer}
 .footer .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .footer .l{font-size:12px;color:var(--muted)}.footer .v{font-size:20px;font-weight:700}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
-nav.tabs .in{max-width:560px;margin:0 auto;height:68px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--muted);font-size:12px}
+nav.tabs .in{max-width:560px;margin:0 auto;height:68px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11px;white-space:nowrap}
 nav.tabs a.on{color:var(--acd);font-weight:700}
 .fab{position:fixed;bottom:calc(84px + var(--safe));left:max(20px,calc(50% - 260px));z-index:6;width:58px;height:58px;border-radius:18px;border:none;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(14,124,134,.35)}
 .box{margin:0 20px;background:var(--card);border-radius:var(--r);padding:14px}
@@ -136,10 +136,10 @@ nav.tabs a.on{color:var(--acd);font-weight:700}
 .slotrow select,.slotrow input{height:46px;border-radius:12px;border:1px solid var(--line);padding:0 10px;background:#fff;flex:1;min-width:0;outline:none}
 .slotrow .iconbtn{width:42px;height:42px;font-size:14px}
 /* الجدول */
-.sch{margin:4px 12px 0;background:var(--card);border-radius:var(--r);overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative}
+.sch{margin:2px 8px 0;background:var(--card);border-radius:var(--r);overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative}
 .sch .grid{position:relative;display:grid}
-.sch .hh{position:sticky;top:0;height:34px;display:flex;align-items:center;justify-content:flex-start;padding-right:6px;font-size:12px;color:var(--muted);border-right:1px solid var(--soft);background:var(--card);z-index:1}
-.sch .dl{position:sticky;right:0;z-index:3;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;border-top:1px solid var(--soft);border-left:1px solid var(--line)}
+.sch .hh{position:sticky;top:0;height:26px;display:flex;align-items:center;justify-content:flex-start;padding-right:4px;font-size:11px;color:var(--muted);border-right:1px solid var(--soft);background:var(--card);z-index:1}
+.sch .dl{position:sticky;right:0;z-index:3;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;border-top:1px solid var(--soft);border-left:1px solid var(--line)}
 .sch .dl small{font-size:11px;font-weight:500;color:var(--muted)}
 .sch .dl.today{color:var(--acd);background:var(--act)}
 .sch .corner{position:sticky;right:0;top:0;z-index:4;background:var(--card);border-left:1px solid var(--line)}
@@ -147,20 +147,67 @@ nav.tabs a.on{color:var(--acd);font-weight:700}
 .sch .track.today{background:#F5FBFB}
 .sch .cell{position:absolute;top:0;bottom:0;border:none;border-right:1px dashed #EEF0F3;background:transparent;padding:0}
 .sch .cell:active{background:var(--act)}
-.sch .blk{position:absolute;border:none;border-radius:10px;padding:5px 7px;text-align:right;overflow:hidden;display:flex;flex-direction:column;gap:1px;font-size:11px;line-height:1.35;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.sch .blk b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+.sch .blk{position:absolute;border:none;border-radius:8px;padding:3px 5px;text-align:right;overflow:hidden;display:flex;flex-direction:column;gap:0;font-size:10px;line-height:1.3;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.sch .blk b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
 .sch .blk span{white-space:nowrap;overflow:hidden}
 .sch .blk.ar{background:#D9F0F2;color:#08525A}.sch .blk.ds{background:#FDE7D3;color:#7A3410}
 .sch .blk.clash{outline:2px solid var(--bad);outline-offset:-2px}
 .sch .now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:2;pointer-events:none}
-.legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 20px;font-size:12px;color:var(--muted);align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:8px 14px;font-size:11px;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:middle;margin-left:4px}
+/* ===== الامتحانات ===== */
+.setcard{background:var(--card);border-radius:var(--r);padding:16px;display:flex;gap:14px;align-items:center;border:none;width:100%;text-align:right}
+.setcard .ic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+.ic.ar{background:var(--act);color:var(--acd)}.ic.ss{background:var(--warnt);color:var(--warn)}
+.segbar{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+.segbar button{flex:1;border:none;background:transparent;border-radius:10px;min-height:40px;font-weight:600;font-size:14px;color:var(--muted)}
+.segbar button.on{background:#fff;color:var(--acd);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.paperwrap{padding:12px 8px 30px;overflow-x:auto}
+.paper{background:#fff;color:#111;margin:0 auto;max-width:800px;padding:24px 22px;border-radius:6px;box-shadow:0 1px 4px rgba(16,24,40,.12);font-size:15px;line-height:1.95}
+.paper .ph{display:grid;grid-template-columns:1fr 1.3fr 1fr;border:1.5px solid #111;font-size:12.5px;line-height:1.7}
+.paper .ph>div{padding:6px 8px}.paper .ph>div+div{border-right:1.5px solid #111}
+.paper .ph .c{text-align:center;font-weight:700;font-size:13.5px}
+.paper .stu{display:flex;gap:16px;border:1.5px solid #111;border-top:none;padding:6px 8px;font-size:13px}
+.paper .stu span{flex:1}
+.paper .note2{font-size:12.5px;text-align:center;margin:6px 0 2px}
+.paper .sh{display:flex;justify-content:space-between;align-items:center;background:#ECEFF3;border:1.5px solid #111;padding:3px 10px;font-weight:700;margin:16px 0 8px;break-after:avoid;page-break-after:avoid}
+.paper .sub2{font-weight:700;margin:10px 0 4px;text-decoration:underline}
+.paper .psg{border:1px solid #111;border-radius:4px;padding:8px 12px;text-align:justify;margin:4px 0 8px;break-inside:avoid;page-break-inside:avoid}
+.paper .psg .pt{text-align:center;font-weight:700;margin-bottom:2px}
+.paper .q{margin:6px 0;break-inside:avoid;page-break-inside:avoid}
+.paper .qh{display:flex;gap:6px}
+.paper .qh .n{font-weight:700;min-width:28px}
+.paper .qh .t{flex:1}
+.paper .qh .m{font-size:11.5px;white-space:nowrap;color:#444}
+.paper .op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding-right:34px;font-size:14.5px}
+.paper .op.one{grid-template-columns:1fr}
+.paper .ln{padding-right:34px}.paper .ln div{border-bottom:1px dotted #777;height:30px}
+.paper .ans{color:#0B6B74;font-weight:600;padding-right:34px;white-space:pre-line}
+.paper .ans b{color:#111}
+.paper .verse{text-align:center;font-weight:600;white-space:pre-line;margin:4px 0}
+.paper .khat{text-align:center;font-size:22px;font-weight:700;margin:6px 0}
+.paper .end{text-align:center;font-weight:700;margin-top:18px;border-top:1.5px solid #111;padding-top:6px}
+.paper .tline{display:flex;gap:10px;padding-right:34px}.paper .tline span{flex:1;border-bottom:1px dotted #777;height:30px}
+@media print{
+  @page{size:A4;margin:11mm}
+  html,body{background:#fff!important}
+  nav.tabs,.topbar,.noprint,.fab,#layer,.toast{display:none!important}
+  #app{max-width:none!important;padding:0!important;min-height:0}
+  .paperwrap{padding:0;overflow:visible}
+  .paper{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0;font-size:13.5pt}
+}
 .pin{letter-spacing:10px;text-align:center;font-size:24px!important;font-weight:700}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="layer"></div>
+<script src="exams-g1a.js"></script>
+<script src="exams-g1b.js"></script>
+<script src="exams-g2a.js"></script>
+<script src="exams-g2b.js"></script>
+<script src="exams-ss3a.js"></script>
+<script src="exams-ss3b.js"></script>
 <script>
 'use strict';
 /* ================= قاعدة البيانات (محلية على الجهاز) =================
@@ -243,6 +290,8 @@ const ICON={
  pin:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
  lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
  cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ exam:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h5"/></svg>',
+ print:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg>',
  shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg>'
 };
 let toastEl=null,toastT=0;
@@ -420,9 +469,9 @@ function go(h){whenSettled(()=>{if(location.hash===h)render();else{cameFrom=loca
 const keptDrafts={}; // حصة اتعدّلت وخرج منها من غير حفظ (زرار الرجوع في الموبايل) — بنحتفظ بيها لحد ما يرجع
 window.addEventListener('hashchange',()=>{
   if(draft&&draft.dirty&&!location.hash.startsWith('#session/'+draft.gid)){keptDrafts[draft.gid+'|'+(draft.sid||'new')]=draft;toast('الحصة ما اتحفظتش — ارجع لها واضغط "حفظ الحصة"');}
-  draft=null;ui.revOpen=false;render();});
+  draft=null;ui.revOpen=false;exMode='q';render();});
 
-function tabs(active){const t=[['#home','الرئيسية','home'],['#schedule','الجدول','cal'],['#groups','المجموعات','groups'],['#students','الطلاب','students'],['#accounts','الحسابات','money']];
+function tabs(active){const t=[['#home','الرئيسية','home'],['#schedule','الجدول','cal'],['#groups','المجموعات','groups'],['#students','الطلاب','students'],['#accounts','الحسابات','money'],['#exams','الامتحانات','exam']];
   return `<nav class="tabs"><div class="in">${t.map(([h,l,i])=>`<a href="${h}" class="${active===h?'on':''}" ${active===h?'aria-current="page"':''}>${ICON[i]}${l}</a>`).join('')}</div></nav>`;}
 
 /* كارت المجموعة: لو اتبعت يوم معيّن بيبيّن معاد اليوم ده وحالة حصته */
@@ -460,25 +509,25 @@ function vHome(){const t=today();const dow=new Date().getDay();
    الجدول مش بيانات منفصلة — هو عرض لمواعيد المجموعات نفسها، فأي تعديل هنا هو تعديل في المجموعة والعكس */
 function weekItems(){const items=[];activeGroups().forEach(g=>slotsOf(g).forEach(s=>items.push({g,s,a:toMin(s.time),b:toMin(s.time)+durOf(g)})));return items;}
 function shortTitle(g){if(g.name)return g.name;return g.subject+(g.grade?' '+g.grade:'')+(g.stage?' '+g.stage.slice(0,3)+'.':'');}
-function vSchedule(){const COLW=112,LBL=62;const items=weekItems();
-  let h0=14,h1=22;if(items.length){h0=Math.min(...items.map(x=>Math.floor(x.a/60)));h1=Math.max(...items.map(x=>Math.ceil(x.b/60)),h0+6);}h1=Math.min(h1,24);h0=Math.max(0,Math.min(h0,h1-6));
+function vSchedule(){const COLW=76,LBL=50;const items=weekItems();
+  let h0=15,h1=22;items.forEach(x=>{h0=Math.min(h0,Math.floor(x.a/60));h1=Math.max(h1,Math.ceil(x.b/60));});h1=Math.min(h1,24);
   const W=(h1-h0)*COLW,pos=m=>(m-h0*60)/60*COLW;const dow=new Date().getDay();const nowM=new Date().getHours()*60+new Date().getMinutes();
   const hours=[];for(let h=h0;h<h1;h++)hours.push(h);
-  const head=`<div style="display:flex;position:sticky;top:0;z-index:4"><div class="corner" style="width:${LBL}px;flex-shrink:0;height:34px"></div><div style="position:relative;width:${W}px;height:34px;flex-shrink:0">
-    ${hours.map(h=>{const t=fmtTime(fromMin(h*60));return `<div class="hh" style="position:absolute;right:${pos(h*60)}px;width:${COLW}px">${t.t} ${t.p}</div>`;}).join('')}</div></div>`;
+  const head=`<div style="display:flex;position:sticky;top:0;z-index:4"><div class="corner" style="width:${LBL}px;flex-shrink:0;height:26px"></div><div style="position:relative;width:${W}px;height:26px;flex-shrink:0">
+    ${hours.map(h=>{const hh=h%12||12;return `<div class="hh" style="position:absolute;right:${pos(h*60)}px;width:${COLW}px">${N(hh)} ${h>=12?'م':'ص'}</div>`;}).join('')}</div></div>`;
   let clashN=0;
   const rows=WEEK.map(d=>{const its=items.filter(x=>x.s.day===d).sort((p,q)=>p.a-q.a);
     const ends=[];its.forEach(x=>{let l=ends.findIndex(e=>e<=x.a);if(l<0){l=ends.length;ends.push(0);}ends[l]=x.b;x.lane=l;});
     its.forEach(x=>{x.clash=its.some(y=>y!==x&&x.a<y.b&&y.a<x.b);if(x.clash)clashN++;});
-    const nL=Math.max(1,ends.length),ROWH=Math.max(84,nL*46+8),lh=(ROWH-8)/nL;
+    const nL=Math.max(1,ends.length),ROWH=Math.max(60,nL*38+6),lh=(ROWH-6)/nL;
     const cells=hours.map(h=>{const t=fmtTime(fromMin(h*60));return `<button class="cell" style="right:${pos(h*60)}px;width:${COLW}px" data-act="cell" data-d="${d}" data-t="${fromMin(h*60)}" aria-label="إضافة حصة ${DAYS[d]} ${t.t} ${t.p}"></button>`;}).join('');
     const blks=its.map(x=>{const t=fmtTime(x.s.time);const cnt=studentsOf(x.g.id).length;
-      return `<button class="blk ${x.g.subject==='دراسات'?'ds':'ar'} ${x.clash?'clash':''}" style="right:${pos(x.a)+2}px;width:${Math.max(40,(x.b-x.a)/60*COLW-4)}px;top:${4+x.lane*lh}px;height:${lh-3}px" data-act="slot" data-g="${x.g.id}" data-d="${d}" data-t="${x.s.time}">
-        <b>${esc(shortTitle(x.g))}</b><span>${t.t} ${t.p}${nL<2?' · '+N(cnt)+' طالب':''}</span>${nL<2&&x.g.type==='تأسيس'?`<span>${levelBars(x.g)} ${esc(x.g.level)}</span>`:''}</button>`;}).join('');
+      return `<button class="blk ${x.g.subject==='دراسات'?'ds':'ar'} ${x.clash?'clash':''}" style="right:${pos(x.a)+1}px;width:${Math.max(34,(x.b-x.a)/60*COLW-2)}px;top:${3+x.lane*lh}px;height:${lh-2}px" data-act="slot" data-g="${x.g.id}" data-d="${d}" data-t="${x.s.time}">
+        <b>${esc(shortTitle(x.g))}</b><span>${t.t} ${t.p}</span>${nL<2&&cnt?`<span>${N(cnt)} طالب ${x.g.type==='تأسيس'?levelBars(x.g):''}</span>`:''}</button>`;}).join('');
     const now=d===dow&&nowM>=h0*60&&nowM<=h1*60?`<div class="now" id="nowLine" style="right:${pos(nowM)}px"></div>`:'';
     return `<div style="display:flex"><div class="dl ${d===dow?'today':''}" style="width:${LBL}px;height:${ROWH}px;flex-shrink:0">${DAYS[d]}<small>${its.length?N(its.length)+' حصة':''}</small></div>
       <div class="track ${d===dow?'today':''}" style="width:${W}px;height:${ROWH}px;flex-shrink:0">${cells}${blks}${now}</div></div>`;}).join('');
-  return `<div class="hdr"><div><div class="sub">${N(items.length)} حصة في الأسبوع</div><h1>جدول الحصص</h1></div></div>
+  return `<div class="hdr" style="padding:18px 16px 6px"><div><div class="sub">${N(items.length)} حصة في الأسبوع</div><h1 style="font-size:20px">جدول الحصص</h1></div></div>
   <div class="sch">${head}${rows}</div>
   <div class="legend"><span><i style="background:#D9F0F2"></i>عربي</span><span><i style="background:#FDE7D3"></i>دراسات</span>${clashN?`<span style="color:var(--bad)"><i style="outline:2px solid var(--bad);outline-offset:-2px"></i>تعارض</span>`:''}<span>اضغط على مكان فاضي علشان تضيف حصة</span></div>
   <button class="fab" data-act="cell" data-d="${dow}" data-t="16:00" aria-label="إضافة حصة في الجدول">${ICON.plus}</button>${tabs('#schedule')}`;}
@@ -522,6 +571,124 @@ function cellSheet(day,time){const gs=activeGroups().sort((a,b)=>groupTitle(a).l
       const cl=clashesFor(g.id,p.day,p.time,durOf(g));const cb=el.querySelector('#csClash');const key=g.id+p.day+p.time;
       if(cl.length&&cb.dataset.ok!==key){cb.innerHTML='<b>في تعارض مع:</b>'+cl.map(x=>esc(groupTitle(x))).join('<br>')+'<br>لو متأكد اضغط إضافة تاني.';cb.style.display='';cb.dataset.ok=key;return;}
       closeSheet();await put('groups',Object.assign({},g,{slots:[...(g.slots||[]),p]}));toast('اتضاف المعاد لـ '+groupTitle(g));rerenderKeep();};});}
+
+
+/* ================= بنك الامتحانات =================
+   كل منهج لوحده (مادة + صف + ترم). لإضافة منهج جديد: ملف بيانات جديد + سطر هنا */
+const EX=window.EXAMS||{};
+const SETS=[
+ {k:'ar1',type:'ar',subj:'اللغة العربية',grade:'الصف الأول الإعدادي',term:'الفصل الدراسي الأول',time:'ساعتان ونصف',total:60,list:EX.g1||[]},
+ {k:'ar2',type:'ar',subj:'اللغة العربية',grade:'الصف الثاني الإعدادي',term:'الفصل الدراسي الأول',time:'ساعتان ونصف',total:60,list:EX.g2||[]},
+ {k:'ss3',type:'ss',subj:'الدراسات الاجتماعية',grade:'الصف الثالث الإعدادي',term:'الفصل الدراسي الأول',time:'ساعتان',total:40,list:EX.ss3||[]}
+].filter(x=>x.list.length);
+const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+const LET=['أ','ب','ج','د'];
+function eduYear(){const d=new Date();const y=d.getFullYear();const a=d.getMonth()>=7?y:y-1;return N(a).replace(/٬/g,'')+' / '+N(a+1).replace(/٬/g,'');}
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
+  return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296;};}
+function order(n,seed){const r=rng(seed);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const usedMap=()=>S.settings.examUsed||{};
+let exMode='q';
+
+function vExams(){const um=usedMap();
+  return `<div class="hdr"><div><div class="sub">نماذج على مواصفة الوزارة — ورقة أسئلة ونموذج إجابة</div><h1>بنك الامتحانات</h1></div></div>
+  <div class="list">${SETS.map(st=>{const used=st.list.filter((_,i)=>um[st.k+'_'+i]).length;
+   return `<button class="setcard" data-go="#exams/${st.k}"><div class="ic ${st.type}">${st.type==='ar'?'ع':'د'}</div>
+    <div class="grow"><div class="cname">${esc(st.subj)} — ${esc(st.grade.replace('الصف ',''))}</div>
+    <div class="meta"><span class="chip">${esc(st.term)}</span><span>${N(st.list.length)} نماذج</span>${used?`<span>· اتستخدم ${N(used)}</span>`:''}</div></div></button>`;}).join('')}</div>
+  <p class="hint" style="margin:16px 20px;line-height:1.8">كل نموذج بأسئلة مختلفة. افتحه واختار «ورقة الأسئلة» للطلاب أو «نموذج الإجابة» ليك، واضغط طباعة علشان تطبعه أو تحفظه PDF.</p>
+  ${tabs('#exams')}`;}
+
+function exSummary(st,m){if(st.type==='ar')return (m.info&&m.info.h?m.info.h:'')+' · '+(m.lit&&m.lit.h?m.lit.h:'');return m.mcq[0][0].slice(0,60)+'…';}
+function vExamSet(k){const st=SETS.find(x=>x.k===k);if(!st)return vMissing();const um=usedMap();
+  return `<div class="topbar"><div class="row"><button class="iconbtn" data-back aria-label="رجوع">${ICON.back}</button>
+   <div class="grow"><div class="ttl">${esc(st.subj)}</div><div class="sub">${esc(st.grade)} · ${esc(st.term)} · ${esc(st.time)} · ${N(st.total)} درجة</div></div></div></div>
+  <div class="list" style="margin-top:14px">${st.list.map((m,i)=>{const u=um[k+'_'+i];
+   return `<button class="card" data-go="#exam/${k}/${i}"><div class="tile ${st.type==='ss'?'ds':''}" style="width:56px">${N(i+1)}<small>نموذج</small></div>
+    <div class="grow"><div class="cname">النموذج ${ORD[i]||N(i+1)}</div><div class="meta">${esc(exSummary(st,m))}</div>
+    ${u?`<div class="meta"><span class="chip ac">اتستخدم ${u.note?'مع '+esc(u.note):''} · ${esc(fmtDate(u.d))}</span></div>`:''}</div></button>`;}).join('')}</div>
+  <div style="height:20px"></div>${tabs('#exams')}`;}
+
+/* ---- بناء الورقة ---- */
+function lines(n){return `<div class="ln">${'<div></div>'.repeat(n)}</div>`;}
+function mcqHtml(num,q,seed,key,mark){const o=order(q[1].length,seed);const long=q[1].some(x=>x.length>28);
+  const cor=o.indexOf(q[2]);
+  return `<div class="q"><div class="qh"><span class="n">${N(num)}-</span><span class="t">${esc(q[0])}</span><span class="m">(${mark})</span></div>
+   <div class="op ${long?'one':''}">${o.map((ix,j)=>`<span>(${LET[j]}) ${esc(q[1][ix])}</span>`).join('')}</div>
+   ${key?`<div class="ans"><b>الإجابة:</b> (${LET[cor]}) ${esc(q[1][q[2]])}</div>`:''}</div>`;}
+function essHtml(num,q,key,mark,n){return `<div class="q"><div class="qh"><span class="n">${N(num)}-</span><span class="t" style="white-space:pre-line">${esc(q[0])}</span><span class="m">(${mark})</span></div>
+   ${key?`<div class="ans">${esc(q[1])}</div>`:lines(n||2)}</div>`;}
+const mk=n=>n===1?'درجة':n===2?'درجتان':N(n)+' درجات';
+function paperHead(st,i,key){const um=usedMap();
+  return `<div class="ph"><div>جمهورية مصر العربية<br>وزارة التربية والتعليم والتعليم الفني<br>مديرية: ................<br>إدارة: ................</div>
+   <div class="c">${key?'نموذج الإجابة وتوزيع الدرجات':'امتحان نهاية الفصل الدراسي الأول'}<br>العام الدراسي ${eduYear()}<br>المادة: ${esc(st.subj)}<br>${esc(st.grade)}</div>
+   <div>الزمن: ${esc(st.time)}<br>الدرجة الكلية: ${N(st.total)}<br>النموذج: ${ORD[i]||N(i+1)}<br>${S.settings.teacherName?'إعداد: أ/ '+esc(S.settings.teacherName):'عدد الصفحات: ....'}</div></div>
+   ${key?'':`<div class="stu"><span>الاسم: ..............................</span><span>الفصل: ..........</span><span>رقم الجلوس: ..........</span></div>
+   <div class="note2">أجب عن جميع الأسئلة في المساحات المخصصة لها داخل الورقة.</div>`}`;}
+
+function paperAR(st,m,i,key){const sd=st.k+i;let n=0;const o=[];const q=x=>{n++;return n;};
+  o.push(paperHead(st,i,key));
+  o.push(`<div class="sh"><span>أولًا: الاستماع</span><span>(٤ درجات)</span></div>`);
+  o.push(key?`<div class="psg"><div class="pt">نص الاستماع (يقرؤه المعلم على الطلاب مرتين)</div>${esc(m.listen.t)}</div>`:`<div class="q">استمع إلى النص الذي يقرؤه عليك المعلم، ثم اختر الإجابة الصحيحة:</div>`);
+  m.listen.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'l'+j,key,'درجة')));
+  o.push(`<div class="sh"><span>ثانيًا: الإملاء</span><span>(٥ درجات)</span></div>`);
+  o.push(`<div class="q"><div class="qh"><span class="n">${N(q())}-</span><span class="t">اكتب ما يُملى عليك:</span><span class="m">(٥ درجات)</span></div>${key?`<div class="psg"><div class="pt">قطعة الإملاء (تُملى على الطلاب)</div>${esc(m.dict)}</div><div class="ans">تُخصم ربع درجة عن كل خطأ إملائي حتى نفاد الدرجة.</div>`:lines(4)}</div>`);
+  o.push(`<div class="sh"><span>ثالثًا: القراءة</span><span>(٢٢ درجة)</span></div>`);
+  o.push(`<div class="sub2">(أ) اقرأ النص المعلوماتي الآتي، ثم أجب:</div><div class="psg"><div class="pt">${esc(m.info.h)}</div>${esc(m.info.t)}</div>`);
+  m.info.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'i'+j,key,'درجة')));
+  m.info.e.forEach(x=>o.push(essHtml(q(),x,key,'درجتان',2)));
+  o.push(`<div class="sub2">(ب) اقرأ النص الأدبي الآتي، ثم أجب:</div><div class="psg"><div class="pt">${esc(m.lit.h)}</div>${esc(m.lit.t)}</div>`);
+  m.lit.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'t'+j,key,'درجة')));
+  m.lit.e.forEach(x=>o.push(essHtml(q(),x,key,'درجتان',2)));
+  o.push(`<div class="sh"><span>رابعًا: النصوص الشعرية</span><span>(٤ درجات)</span></div>`);
+  o.push(essHtml(q(),m.poem.e,key,'٣ درجات',4));
+  o.push(mcqHtml(q(),m.poem.q,sd+'p',key,'درجة'));
+  o.push(`<div class="sh"><span>خامسًا: التذوق البلاغي والجمالي</span><span>(درجتان)</span></div>`);
+  o.push(essHtml(q(),m.rh,key,'درجتان',2));
+  o.push(`<div class="sh"><span>سادسًا: النحو</span><span>(١٢ درجة)</span></div><div class="sub2">اقرأ الفقرة الآتية، ثم أجب:</div><div class="psg">${esc(m.gr.t)}</div>`);
+  m.gr.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'g'+j,key,'درجة')));
+  m.gr.e.forEach(x=>o.push(essHtml(q(),x,key,'٣ درجات',3)));
+  o.push(`<div class="sh"><span>سابعًا: الخط</span><span>(٣ درجات)</span></div>`);
+  o.push(`<div class="q"><div class="qh"><span class="n">${N(q())}-</span><span class="t">اكتب العبارة الآتية مرة بخط النسخ ومرة بخط الرقعة:</span><span class="m">(٣ درجات)</span></div><div class="khat">${esc(m.khat)}</div>
+   ${key?`<div class="ans">درجة ونصف لكل خط: صحة رسم الحروف ونسبها – الالتزام بالسطر – وضوح الكتابة.</div>`:`<div class="tline"><b>النسخ:</b><span></span></div><div class="tline"><b>الرقعة:</b><span></span></div>`}</div>`);
+  o.push(`<div class="sh"><span>ثامنًا: التعبير الكتابي</span><span>(١٢ درجة)</span></div>`);
+  o.push(`<div class="q"><div class="qh"><span class="n">${N(q())}-</span><span class="t">اكتب في أحد الموضوعين الآتيين في حدود ١٢–١٦ سطرًا (ثلاث فقرات):</span><span class="m">(١٢ درجة)</span></div>
+   <div style="padding-right:34px">${m.wr.c.map((c,j)=>`<div>(${LET[j]}) ${esc(c)}</div>`).join('')}</div>
+   ${key?`<div class="ans">توزيع الدرجة: المحتوى والأفكار وعناصر نوع الكتابة (٤) – التنظيم: مقدمة وعرض وخاتمة وترابط الفقرات (٣) – سلامة اللغة والأسلوب (٣) – الإملاء وعلامات الترقيم ووضوح الخط (٢).</div>`:lines(14)}</div>`);
+  o.push(`<div class="end">انتهت الأسئلة — مع تمنياتنا بالتوفيق</div>`);
+  return o.join('');}
+
+function paperSS(st,m,i,key){const sd=st.k+i;const o=[];
+  o.push(paperHead(st,i,key));
+  o.push(`<div class="sh"><span>السؤال الأول: اختر الإجابة الصحيحة مما بين الأقواس</span><span>(١٢ درجة)</span></div>`);
+  m.mcq.forEach((x,j)=>o.push(mcqHtml(j+1,x,sd+'m'+j,key,'درجة')));
+  o.push(`<div class="sh"><span>السؤال الثاني: علّل لما يأتي</span><span>(٨ درجات)</span></div>`);
+  m.why.forEach((x,j)=>o.push(essHtml(j+1,x,key,'درجتان',2)));
+  o.push(`<div class="sh"><span>السؤال الثالث: ماذا يترتب على...؟</span><span>(٨ درجات)</span></div>`);
+  m.eff.forEach((x,j)=>o.push(essHtml(j+1,x,key,'درجتان',2)));
+  o.push(`<div class="sh"><span>السؤال الرابع</span><span>(١٢ درجة)</span></div>`);
+  o.push(`<div class="sub2">(أ) قارن:</div>`+essHtml(1,m.comp,key,'٤ درجات',3));
+  o.push(`<div class="sub2">(ب) اقرأ الفقرة الآتية، ثم أجب:</div><div class="psg">${esc(m.read.t)}</div>`);
+  m.read.e.forEach((x,j)=>o.push(essHtml(j+1,x,key,'درجتان',2)));
+  o.push(`<div class="sub2">(ج) اكتب المصطلح الدال على كل عبارة:</div>`);
+  m.term.forEach((x,j)=>o.push(`<div class="q"><div class="qh"><span class="n">${N(j+1)}-</span><span class="t">${esc(x[0])}</span><span class="m">(درجة)</span></div>${key?`<div class="ans">${esc(x[1])}</div>`:`<div class="tline"><span></span></div>`}</div>`));
+  o.push(`<div class="end">انتهت الأسئلة — مع تمنياتنا بالتوفيق</div>`);
+  return o.join('');}
+
+function vExam(k,i){const st=SETS.find(x=>x.k===k);i=Number(i);const m=st&&st.list[i];if(!m)return vMissing();const u=usedMap()[k+'_'+i];const key=exMode==='a';
+  return `<div class="topbar noprint"><div class="row"><button class="iconbtn" data-back aria-label="رجوع">${ICON.back}</button>
+   <div class="grow"><div class="ttl">النموذج ${ORD[i]||N(i+1)}</div><div class="sub">${esc(st.subj)} · ${esc(st.grade)}</div></div>
+   <button class="iconbtn" data-act="exPrint" aria-label="طباعة أو حفظ PDF" style="background:var(--act);color:var(--acd)">${ICON.print}</button></div>
+   <div class="segbar"><button class="${key?'':'on'}" data-act="exMode" data-id="q">ورقة الأسئلة</button><button class="${key?'on':''}" data-act="exMode" data-id="a">نموذج الإجابة</button></div>
+   <div class="row" style="gap:8px">${u?`<span class="chip ac grow">اتستخدم ${u.note?'مع '+esc(u.note):''} · ${esc(fmtDate(u.d))}</span><button class="mini" style="background:var(--soft)" data-act="exUnuse" data-id="${k}_${i}">إلغاء</button>`:`<button class="mini grow" style="background:var(--soft);min-height:36px" data-act="exUse" data-id="${k}_${i}">علّم النموذج ده إنه اتستخدم</button>`}</div></div>
+  <div class="paperwrap"><div class="paper" id="paper">${st.type==='ar'?paperAR(st,m,i,key):paperSS(st,m,i,key)}</div></div>`;}
+
+function exUseSheet(id){const gs=activeGroups();
+  sheet(`<h3>اتستخدم مع مين؟</h3><div class="fld"><label for="euN">المجموعة أو ملاحظة <span class="hint">(اختياري)</span></label>
+   <input id="euN" list="euL" placeholder="مثلًا: مجموعة الأحد"><datalist id="euL">${gs.map(g=>`<option value="${esc(groupTitle(g))}">`).join('')}</datalist></div>
+   <div class="acts"><button class="btn sec2" id="euC">إلغاء</button><button class="btn" id="euO">حفظ</button></div>`,el=>{
+    el.querySelector('#euC').onclick=closeSheet;
+    el.querySelector('#euO').onclick=async()=>{const m=Object.assign({},usedMap());m[id]={d:today(),note:el.querySelector('#euN').value.trim()};await setSetting('examUsed',m);closeSheet();toast('اتعلّم إنه اتستخدم');rerenderKeep();};});}
 
 function vGroups(){const f=ui.gFilter;let gs=activeGroups();
   if(f==='عربي'||f==='دراسات')gs=gs.filter(g=>g.subject===f);else if(f==='تأسيس')gs=gs.filter(g=>g.type==='تأسيس');else if(f==='عادية')gs=gs.filter(g=>g.type!=='تأسيس');
@@ -650,7 +817,7 @@ function vSettings(){const lb=S.settings.lastBackup;
 function vMissing(){return `<div class="empty" style="margin-top:40px">العنصر ده مش موجود.<button class="btn" data-go="#home">الرئيسية</button></div>`;}
 
 function render(){route=location.hash||'#home';const p=route.slice(1).split('/');let html;
-  switch(p[0]){case'schedule':html=vSchedule();break;case'groups':html=vGroups();break;case'group':html=vGroup(p[1]);break;case'session':html=vSession(p[1],p[2]);break;
+  switch(p[0]){case'schedule':html=vSchedule();break;case'exams':html=p[1]?vExamSet(p[1]):vExams();break;case'exam':html=vExam(p[1],p[2]);break;case'groups':html=vGroups();break;case'group':html=vGroup(p[1]);break;case'session':html=vSession(p[1],p[2]);break;
    case'students':html=vStudents();break;case'student':html=vStudent(p[1]);break;case'accounts':html=vAccounts();break;case'settings':html=vSettings();break;default:html=vHome();}
   const y=window.scrollY;const kept=render.keep;const sc=app.querySelector('.sch');const sx=sc?sc.scrollLeft:0;
   app.innerHTML=html;if(kept){window.scrollTo(0,y);const n=app.querySelector('.sch');if(n&&sc)n.scrollLeft=sx;}else window.scrollTo(0,0);render.keep=false;
@@ -678,6 +845,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-go]
    case'slot':slotSheet(el.dataset.g,Number(el.dataset.d),el.dataset.t);break;
    case'cell':cellSheet(Number(el.dataset.d),el.dataset.t);break;
    case'delSession':await deleteSession();break;
+   case'exMode':exMode=id;rerenderKeep();break;
+   case'exPrint':try{window.print();}catch(e){toast('الطباعة مش متاحة هنا — جرّبها من التطبيق المثبّت');}break;
+   case'exUse':exUseSheet(id);break;
+   case'exUnuse':{const m=Object.assign({},usedMap());delete m[id];await setSetting('examUsed',m);rerenderKeep();break;}
    case'revOpen':askPin();break;
    case'revClose':ui.revOpen=false;rerenderKeep();break;
    case'changePin':changePin();break;
@@ -737,7 +908,7 @@ async function importFile(f){if(!f)return;let data;try{data=JSON.parse(await f.t
   await loadAll();await migrate();toast('اترجعت البيانات ✓');go('#home');}
 
 /* ================= التشغيل ================= */
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.3.0';
 (async()=>{try{db=await openDB();await loadAll();await migrate();}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();

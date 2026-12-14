@@ -1,7 +1,7 @@
 // حصصي — Service Worker
 // غيّر رقم الإصدار مع كل تحديث علشان الكاش القديم يتمسح
-const CACHE = 'hesasy-v1.2.0';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'hesasy-v1.3.0';
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './exams-g1a.js', './exams-g1b.js', './exams-g2a.js', './exams-g2b.js', './exams-ss3a.js', './exams-ss3b.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
