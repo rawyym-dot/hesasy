@@ -147,9 +147,9 @@ nav.tabs a.on{color:var(--acd);font-weight:700}
 .sch .track.today{background:#F5FBFB}
 .sch .cell{position:absolute;top:0;bottom:0;border:none;border-right:1px dashed #EEF0F3;background:transparent;padding:0}
 .sch .cell:active{background:var(--act)}
-.sch .blk{position:absolute;border:none;border-radius:8px;padding:3px 5px;text-align:right;overflow:hidden;display:flex;flex-direction:column;gap:0;font-size:10px;line-height:1.3;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.sch .blk b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
-.sch .blk span{white-space:nowrap;overflow:hidden}
+.sch .blk{position:absolute;border:none;border-radius:8px;padding:4px 5px;text-align:right;overflow:hidden;display:flex;flex-direction:column;gap:0;font-size:10px;line-height:13px;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.sch .blk b{font-size:11px;line-height:15px;display:block;white-space:normal;overflow-wrap:anywhere}
+.sch .blk span{display:block;white-space:normal;overflow-wrap:anywhere}
 .sch .blk.ar{background:#D9F0F2;color:#08525A}.sch .blk.ds{background:#FDE7D3;color:#7A3410}
 .sch .blk.clash{outline:2px solid var(--bad);outline-offset:-2px}
 .sch .now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:2;pointer-events:none}
@@ -508,8 +508,16 @@ function vHome(){const t=today();const dow=new Date().getDay();
 /* ================= الجدول =================
    الجدول مش بيانات منفصلة — هو عرض لمواعيد المجموعات نفسها، فأي تعديل هنا هو تعديل في المجموعة والعكس */
 function weekItems(){const items=[];activeGroups().forEach(g=>slotsOf(g).forEach(s=>items.push({g,s,a:toMin(s.time),b:toMin(s.time)+durOf(g)})));return items;}
-function shortTitle(g){if(g.name)return g.name;return g.subject+(g.grade?' '+g.grade:'')+(g.stage?' '+g.stage.slice(0,3)+'.':'');}
-function vSchedule(){const COLW=76,LBL=50;const items=weekItems();
+/* اختصار اسم المجموعة للجدول: «عربي ١ع» = عربي أولى إعدادي، «دراسات ٤ب» = رابعة ابتدائي */
+function shortTitle(g){if(g.name)return g.name;const gi=GRADES.indexOf(g.grade);
+  const gr=gi>=0?N(gi+1)+(g.stage==='إعدادي'?'ع':g.stage==='ابتدائي'?'ب':''):(g.stage||'');return (g.subject+' '+gr).trim();}
+/* قياس النص علشان الكلام يتلف جوه المربع من غير ما يتقص */
+const _mc=document.createElement('canvas').getContext('2d');
+function wrapCount(str,font,w){_mc.font=font;const words=String(str).split(/\s+/);let lines=1,cur='';
+  words.forEach(wd=>{const t=cur?cur+' '+wd:wd;if(_mc.measureText(t).width<=w||!cur)cur=t;else{lines++;cur=wd;}});
+  words.forEach(wd=>{const ww=_mc.measureText(wd).width;if(ww>w)lines+=Math.ceil(ww/w)-1;});return lines;}
+const FF="'IBM Plex Sans Arabic',system-ui,sans-serif";
+function vSchedule(){const COLW=84,LBL=50;const items=weekItems();
   let h0=15,h1=22;items.forEach(x=>{h0=Math.min(h0,Math.floor(x.a/60));h1=Math.max(h1,Math.ceil(x.b/60));});h1=Math.min(h1,24);
   const W=(h1-h0)*COLW,pos=m=>(m-h0*60)/60*COLW;const dow=new Date().getDay();const nowM=new Date().getHours()*60+new Date().getMinutes();
   const hours=[];for(let h=h0;h<h1;h++)hours.push(h);
@@ -519,11 +527,17 @@ function vSchedule(){const COLW=76,LBL=50;const items=weekItems();
   const rows=WEEK.map(d=>{const its=items.filter(x=>x.s.day===d).sort((p,q)=>p.a-q.a);
     const ends=[];its.forEach(x=>{let l=ends.findIndex(e=>e<=x.a);if(l<0){l=ends.length;ends.push(0);}ends[l]=x.b;x.lane=l;});
     its.forEach(x=>{x.clash=its.some(y=>y!==x&&x.a<y.b&&y.a<x.b);if(x.clash)clashN++;});
-    const nL=Math.max(1,ends.length),ROWH=Math.max(60,nL*38+6),lh=(ROWH-6)/nL;
+    const nL=Math.max(1,ends.length);
+    its.forEach(x=>{const w=Math.max(40,(x.b-x.a)/60*COLW-2)-10;const t1=fmtTime(x.s.time),t2=fmtTime(fromMin(x.b));const cnt=studentsOf(x.g.id).length;
+      x.w=w+10;x.l1=shortTitle(x.g);x.l2=x.g.type==='تأسيس'?'تأسيس '+(x.g.level||''):'عادية';x.l3=t1.t+(t1.p!==t2.p?'\u00a0'+t1.p:'')+'–'+t2.t+'\u00a0'+t2.p;x.l4=cnt?N(cnt)+' طالب':'';
+      const ww=w*0.92;x.h=9+wrapCount(x.l1,'700 11px '+FF,ww)*15+[x.l2,x.l3,x.l4].filter(Boolean).reduce((a,l)=>a+wrapCount(l,'400 10px '+FF,ww)*13,0);});
+    const laneH=[];its.forEach(x=>{laneH[x.lane]=Math.max(laneH[x.lane]||0,x.h);});
+    const laneTop=[];let acc=3;for(let l=0;l<nL;l++){laneTop[l]=acc;acc+=(laneH[l]||40)+3;}
+    const ROWH=Math.max(56,acc);
     const cells=hours.map(h=>{const t=fmtTime(fromMin(h*60));return `<button class="cell" style="right:${pos(h*60)}px;width:${COLW}px" data-act="cell" data-d="${d}" data-t="${fromMin(h*60)}" aria-label="إضافة حصة ${DAYS[d]} ${t.t} ${t.p}"></button>`;}).join('');
     const blks=its.map(x=>{const t=fmtTime(x.s.time);const cnt=studentsOf(x.g.id).length;
-      return `<button class="blk ${x.g.subject==='دراسات'?'ds':'ar'} ${x.clash?'clash':''}" style="right:${pos(x.a)+1}px;width:${Math.max(34,(x.b-x.a)/60*COLW-2)}px;top:${3+x.lane*lh}px;height:${lh-2}px" data-act="slot" data-g="${x.g.id}" data-d="${d}" data-t="${x.s.time}">
-        <b>${esc(shortTitle(x.g))}</b><span>${t.t} ${t.p}</span>${nL<2&&cnt?`<span>${N(cnt)} طالب ${x.g.type==='تأسيس'?levelBars(x.g):''}</span>`:''}</button>`;}).join('');
+      return `<button class="blk ${x.g.subject==='دراسات'?'ds':'ar'} ${x.clash?'clash':''}" style="right:${pos(x.a)+1}px;width:${x.w}px;top:${laneTop[x.lane]}px;height:${laneH[x.lane]}px" data-act="slot" data-g="${x.g.id}" data-d="${d}" data-t="${x.s.time}" aria-label="${esc(groupTitle(x.g))} ${esc(x.l3)}">
+        <b>${esc(x.l1)}</b><span>${esc(x.l2)}</span><span>${esc(x.l3)}</span>${x.l4?`<span>${esc(x.l4)}</span>`:''}</button>`;}).join('');
     const now=d===dow&&nowM>=h0*60&&nowM<=h1*60?`<div class="now" id="nowLine" style="right:${pos(nowM)}px"></div>`:'';
     return `<div style="display:flex"><div class="dl ${d===dow?'today':''}" style="width:${LBL}px;height:${ROWH}px;flex-shrink:0">${DAYS[d]}<small>${its.length?N(its.length)+' حصة':''}</small></div>
       <div class="track ${d===dow?'today':''}" style="width:${W}px;height:${ROWH}px;flex-shrink:0">${cells}${blks}${now}</div></div>`;}).join('');
@@ -908,10 +922,11 @@ async function importFile(f){if(!f)return;let data;try{data=JSON.parse(await f.t
   await loadAll();await migrate();toast('اترجعت البيانات ✓');go('#home');}
 
 /* ================= التشغيل ================= */
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.3.1';
 (async()=>{try{db=await openDB();await loadAll();await migrate();}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
+  try{document.fonts.ready.then(()=>{if((location.hash||'').startsWith('#schedule'))rerenderKeep();});}catch(e){}
   if('serviceWorker' in navigator&&location.protocol==='https:'){try{const reg=await navigator.serviceWorker.register('sw.js');
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('في تحديث جديد — اقفل التطبيق وافتحه تاني');});});}catch(e){}}
 })();
