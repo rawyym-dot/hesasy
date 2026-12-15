@@ -208,6 +208,8 @@ nav.tabs a.on{color:var(--acd);font-weight:700}
 <script src="exams-g2b.js"></script>
 <script src="exams-ss3a.js"></script>
 <script src="exams-ss3b.js"></script>
+<script src="exams-ar5a.js"></script>
+<script src="exams-ar5b.js"></script>
 <script>
 'use strict';
 /* ================= قاعدة البيانات (محلية على الجهاز) =================
@@ -591,6 +593,7 @@ function cellSheet(day,time){const gs=activeGroups().sort((a,b)=>groupTitle(a).l
    كل منهج لوحده (مادة + صف + ترم). لإضافة منهج جديد: ملف بيانات جديد + سطر هنا */
 const EX=window.EXAMS||{};
 const SETS=[
+ {k:'ar5',type:'pr',subj:'اللغة العربية',grade:'الصف الخامس الابتدائي',term:'الفصل الدراسي الأول',time:'ساعتان',total:40,list:EX.ar5||[]},
  {k:'ar1',type:'ar',subj:'اللغة العربية',grade:'الصف الأول الإعدادي',term:'الفصل الدراسي الأول',time:'ساعتان ونصف',total:60,list:EX.g1||[]},
  {k:'ar2',type:'ar',subj:'اللغة العربية',grade:'الصف الثاني الإعدادي',term:'الفصل الدراسي الأول',time:'ساعتان ونصف',total:60,list:EX.g2||[]},
  {k:'ss3',type:'ss',subj:'الدراسات الاجتماعية',grade:'الصف الثالث الإعدادي',term:'الفصل الدراسي الأول',time:'ساعتان',total:40,list:EX.ss3||[]}
@@ -607,13 +610,13 @@ let exMode='q';
 function vExams(){const um=usedMap();
   return `<div class="hdr"><div><div class="sub">نماذج على مواصفة الوزارة — ورقة أسئلة ونموذج إجابة</div><h1>بنك الامتحانات</h1></div></div>
   <div class="list">${SETS.map(st=>{const used=st.list.filter((_,i)=>um[st.k+'_'+i]).length;
-   return `<button class="setcard" data-go="#exams/${st.k}"><div class="ic ${st.type}">${st.type==='ar'?'ع':'د'}</div>
+   return `<button class="setcard" data-go="#exams/${st.k}"><div class="ic ${st.type==='ss'?'ss':'ar'}">${st.type==='ss'?'د':'ع'}</div>
     <div class="grow"><div class="cname">${esc(st.subj)} — ${esc(st.grade.replace('الصف ',''))}</div>
     <div class="meta"><span class="chip">${esc(st.term)}</span><span>${N(st.list.length)} نماذج</span>${used?`<span>· اتستخدم ${N(used)}</span>`:''}</div></div></button>`;}).join('')}</div>
   <p class="hint" style="margin:16px 20px;line-height:1.8">كل نموذج بأسئلة مختلفة. افتحه واختار «ورقة الأسئلة» للطلاب أو «نموذج الإجابة» ليك، واضغط طباعة علشان تطبعه أو تحفظه PDF.</p>
   ${tabs('#exams')}`;}
 
-function exSummary(st,m){if(st.type==='ar')return (m.info&&m.info.h?m.info.h:'')+' · '+(m.lit&&m.lit.h?m.lit.h:'');return m.mcq[0][0].slice(0,60)+'…';}
+function exSummary(st,m){if(st.type!=='ss')return (m.info&&m.info.h?m.info.h:'')+' · '+(m.lit&&m.lit.h?m.lit.h:'');return m.mcq[0][0].slice(0,60)+'…';}
 function vExamSet(k){const st=SETS.find(x=>x.k===k);if(!st)return vMissing();const um=usedMap();
   return `<div class="topbar"><div class="row"><button class="iconbtn" data-back aria-label="رجوع">${ICON.back}</button>
    <div class="grow"><div class="ttl">${esc(st.subj)}</div><div class="sub">${esc(st.grade)} · ${esc(st.term)} · ${esc(st.time)} · ${N(st.total)} درجة</div></div></div></div>
@@ -672,6 +675,39 @@ function paperAR(st,m,i,key){const sd=st.k+i;let n=0;const o=[];const q=x=>{n++;
   o.push(`<div class="end">انتهت الأسئلة — مع تمنياتنا بالتوفيق</div>`);
   return o.join('');}
 
+
+/* امتحان الابتدائي (٤٠ درجة) */
+function paperPR(st,m,i,key){const sd=st.k+i;let n=0;const o=[];const q=()=>++n;
+  o.push(paperHead(st,i,key));
+  o.push(`<div class="sh"><span>السؤال الأول: الاستماع</span><span>(٤ درجات)</span></div>`);
+  o.push(key?`<div class="psg"><div class="pt">نص الاستماع (يقرؤه المعلم على التلاميذ مرتين)</div>${esc(m.listen.t)}</div>`:`<div class="q">استمع إلى النص الذي يقرؤه عليك المعلم، ثم اختر الإجابة الصحيحة:</div>`);
+  m.listen.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'l'+j,key,'درجة')));
+  o.push(`<div class="sh"><span>السؤال الثاني: القراءة</span><span>(١٣ درجة)</span></div>`);
+  o.push(`<div class="sub2">(أ) اقرأ النص الآتي، ثم أجب:</div><div class="psg"><div class="pt">${esc(m.lit.h)}</div>${esc(m.lit.t)}</div>`);
+  m.lit.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'t'+j,key,'درجة')));
+  m.lit.e.forEach(x=>o.push(essHtml(q(),x,key,'درجتان',2)));
+  o.push(`<div class="sub2">(ب) اقرأ النص المعلوماتي الآتي، ثم أجب:</div><div class="psg"><div class="pt">${esc(m.info.h)}</div>${esc(m.info.t)}</div>`);
+  m.info.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'i'+j,key,'درجة')));
+  m.info.e.forEach(x=>o.push(essHtml(q(),x,key,'درجتان',2)));
+  o.push(`<div class="sh"><span>السؤال الثالث: النصوص (الأناشيد)</span><span>(٣ درجات)</span></div>`);
+  o.push(essHtml(q(),m.poem.e,key,'درجتان',2));
+  o.push(mcqHtml(q(),m.poem.q,sd+'p',key,'درجة'));
+  o.push(`<div class="sh"><span>السؤال الرابع: القواعد النحوية</span><span>(٧ درجات)</span></div><div class="sub2">اقرأ الفقرة الآتية، ثم أجب:</div><div class="psg">${esc(m.gr.t)}</div>`);
+  m.gr.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'g'+j,key,'درجة')));
+  m.gr.e.forEach(x=>o.push(essHtml(q(),x,key,'درجتان',2)));
+  o.push(`<div class="sh"><span>السؤال الخامس: الإملاء</span><span>(٥ درجات)</span></div>`);
+  m.dict.q.forEach((x,j)=>o.push(mcqHtml(q(),x,sd+'d'+j,key,'درجة')));
+  o.push(essHtml(q(),m.dict.e,key,'درجتان',2));
+  o.push(`<div class="sh"><span>السؤال السادس: الخط</span><span>(درجتان)</span></div>`);
+  o.push(`<div class="q"><div class="qh"><span class="n">${N(q())}-</span><span class="t">اكتب العبارة الآتية بخط النسخ مرتين:</span><span class="m">(درجتان)</span></div><div class="khat">${esc(m.khat)}</div>
+   ${key?`<div class="ans">درجة لكل مرة: صحة رسم الحروف – الالتزام بالسطر – وضوح الكتابة.</div>`:`<div class="tline"><span></span></div><div class="tline"><span></span></div>`}</div>`);
+  o.push(`<div class="sh"><span>السؤال السابع: التعبير الكتابي</span><span>(٦ درجات)</span></div>`);
+  o.push(`<div class="q"><div class="qh"><span class="n">${N(q())}-</span><span class="t">اكتب في أحد الموضوعين الآتيين في حدود ٨ أسطر:</span><span class="m">(٦ درجات)</span></div>
+   <div style="padding-right:34px">${m.wr.c.map((c,j)=>`<div>(${LET[j]}) ${esc(c)}</div>`).join('')}</div>
+   ${key?`<div class="ans">توزيع الدرجة: الالتزام بشكل الرسالة الرسمية أو اليوميات (التاريخ – التحية – العرض – الختام) (٢) – الأفكار وترابطها (٢) – سلامة اللغة والإملاء وعلامات الترقيم (٢).</div>`:lines(9)}</div>`);
+  o.push(`<div class="end">انتهت الأسئلة — مع تمنياتنا بالتوفيق</div>`);
+  return o.join('');}
+
 function paperSS(st,m,i,key){const sd=st.k+i;const o=[];
   o.push(paperHead(st,i,key));
   o.push(`<div class="sh"><span>السؤال الأول: اختر الإجابة الصحيحة مما بين الأقواس</span><span>(١٢ درجة)</span></div>`);
@@ -695,7 +731,7 @@ function vExam(k,i){const st=SETS.find(x=>x.k===k);i=Number(i);const m=st&&st.li
    <button class="iconbtn" data-act="exPrint" aria-label="طباعة أو حفظ PDF" style="background:var(--act);color:var(--acd)">${ICON.print}</button></div>
    <div class="segbar"><button class="${key?'':'on'}" data-act="exMode" data-id="q">ورقة الأسئلة</button><button class="${key?'on':''}" data-act="exMode" data-id="a">نموذج الإجابة</button></div>
    <div class="row" style="gap:8px">${u?`<span class="chip ac grow">اتستخدم ${u.note?'مع '+esc(u.note):''} · ${esc(fmtDate(u.d))}</span><button class="mini" style="background:var(--soft)" data-act="exUnuse" data-id="${k}_${i}">إلغاء</button>`:`<button class="mini grow" style="background:var(--soft);min-height:36px" data-act="exUse" data-id="${k}_${i}">علّم النموذج ده إنه اتستخدم</button>`}</div></div>
-  <div class="paperwrap"><div class="paper" id="paper">${st.type==='ar'?paperAR(st,m,i,key):paperSS(st,m,i,key)}</div></div>`;}
+  <div class="paperwrap"><div class="paper" id="paper">${st.type==='ar'?paperAR(st,m,i,key):st.type==='pr'?paperPR(st,m,i,key):paperSS(st,m,i,key)}</div></div>`;}
 
 function exUseSheet(id){const gs=activeGroups();
   sheet(`<h3>اتستخدم مع مين؟</h3><div class="fld"><label for="euN">المجموعة أو ملاحظة <span class="hint">(اختياري)</span></label>
@@ -922,7 +958,7 @@ async function importFile(f){if(!f)return;let data;try{data=JSON.parse(await f.t
   await loadAll();await migrate();toast('اترجعت البيانات ✓');go('#home');}
 
 /* ================= التشغيل ================= */
-const APP_VERSION='1.3.1';
+const APP_VERSION='1.4.0';
 (async()=>{try{db=await openDB();await loadAll();await migrate();}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
