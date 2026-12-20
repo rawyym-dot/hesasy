@@ -189,13 +189,49 @@ nav.tabs a.on{color:var(--acd);font-weight:700}
 .paper .end{text-align:center;font-weight:700;margin-top:18px;border-top:1.5px solid #111;padding-top:6px}
 .paper .tline{display:flex;gap:10px;padding-right:34px}.paper .tline span{flex:1;border-bottom:1px dotted #777;height:30px}
 @media print{
-  @page{size:A4;margin:11mm}
+  @page{size:A4;margin:10mm}
   html,body{background:#fff!important}
   nav.tabs,.topbar,.noprint,.fab,#layer,.toast{display:none!important}
   #app{max-width:none!important;padding:0!important;min-height:0}
   .paperwrap{padding:0;overflow:visible}
-  .paper{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0;font-size:13.5pt}
+  .paper{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0}
+  /* ورقة مضغوطة: الامتحان كله في صفحتين (وش وضهر) — الحجم بيتظبط تلقائي بـ --k */
+.paper{font-size:calc(8.6pt*var(--k,1));line-height:1.42}
+.paper .ph{font-size:calc(7.6pt*var(--k,1));line-height:1.35}.paper .ph .c{font-size:calc(8.4pt*var(--k,1))}.paper .ph>div{padding:2px 6px}
+.paper .stu{font-size:calc(8pt*var(--k,1));padding:2px 6px}.paper .note2{font-size:calc(7.5pt*var(--k,1));margin:2px 0 3px}
+.paper .pbody{column-count:2;column-gap:5mm;column-rule:0.6pt solid #999;column-fill:auto}
+.paper .sh{margin:5px 0 3px;padding:1px 6px;font-size:calc(8.6pt*var(--k,1));border-width:1pt}
+.paper .sub2{margin:3px 0 1px}
+.paper .psg{padding:3px 6px;margin:2px 0 3px;text-align:justify;font-size:calc(8.3pt*var(--k,1));line-height:1.42}
+.paper .q{margin:2px 0}
+.paper .qh .n{min-width:16px}.paper .qh .m{font-size:calc(6.8pt*var(--k,1))}
+.paper .op{display:flex;flex-wrap:wrap;gap:0 9px;padding-right:16px;font-size:calc(8.2pt*var(--k,1))}
+.paper .ln,.paper .ans,.paper .tline{padding-right:16px}
+.paper .ln div,.paper .tline span{height:calc(16px*var(--k,1))}
+.paper .khat{font-size:calc(12pt*var(--k,1));margin:1px 0}
+.paper .end{margin-top:4px;padding-top:2px;font-size:calc(8pt*var(--k,1))}
+.paper .ans{font-size:calc(8.1pt*var(--k,1));line-height:1.38}
+  .paper .pbody{column-fill:auto}
+
 }
+/* نسخة القياس المخفية */
+.paper.measure{position:fixed;left:-9999px;top:0;max-width:none;width:349px;padding:0;box-shadow:none;border-radius:0;visibility:hidden}
+.paper.measure{font-size:calc(8.6pt*var(--k,1));line-height:1.42}
+.paper.measure .ph{font-size:calc(7.6pt*var(--k,1));line-height:1.35}.paper.measure .ph .c{font-size:calc(8.4pt*var(--k,1))}.paper.measure .ph>div{padding:2px 6px}
+.paper.measure .stu{font-size:calc(8pt*var(--k,1));padding:2px 6px}.paper.measure .note2{font-size:calc(7.5pt*var(--k,1));margin:2px 0 3px}
+.paper.measure .pbody{column-count:2;column-gap:5mm;column-rule:0.6pt solid #999;column-fill:auto}
+.paper.measure .sh{margin:5px 0 3px;padding:1px 6px;font-size:calc(8.6pt*var(--k,1));border-width:1pt}
+.paper.measure .sub2{margin:3px 0 1px}
+.paper.measure .psg{padding:3px 6px;margin:2px 0 3px;text-align:justify;font-size:calc(8.3pt*var(--k,1));line-height:1.42}
+.paper.measure .q{margin:2px 0}
+.paper.measure .qh .n{min-width:16px}.paper.measure .qh .m{font-size:calc(6.8pt*var(--k,1))}
+.paper.measure .op{display:flex;flex-wrap:wrap;gap:0 9px;padding-right:16px;font-size:calc(8.2pt*var(--k,1))}
+.paper.measure .ln,.paper.measure .ans,.paper.measure .tline{padding-right:16px}
+.paper.measure .ln div,.paper.measure .tline span{height:calc(16px*var(--k,1))}
+.paper.measure .khat{font-size:calc(12pt*var(--k,1));margin:1px 0}
+.paper.measure .end{margin-top:4px;padding-top:2px;font-size:calc(8pt*var(--k,1))}
+.paper.measure .ans{font-size:calc(8.1pt*var(--k,1));line-height:1.38}
+.paper.measure .pbody{column-count:1;column-rule:none}
 .pin{letter-spacing:10px;text-align:center;font-size:24px!important;font-weight:700}
 </style>
 </head>
@@ -627,7 +663,7 @@ function vExamSet(k){const st=SETS.find(x=>x.k===k);if(!st)return vMissing();con
   <div style="height:20px"></div>${tabs('#exams')}`;}
 
 /* ---- بناء الورقة ---- */
-function lines(n){return `<div class="ln">${'<div></div>'.repeat(n)}</div>`;}
+function lines(n){return `<div class="ln${n>6?' w':''}">${'<div></div>'.repeat(n)}</div>`;}
 function mcqHtml(num,q,seed,key,mark){const o=order(q[1].length,seed);const long=q[1].some(x=>x.length>28);
   const cor=o.indexOf(q[2]);
   return `<div class="q"><div class="qh"><span class="n">${N(num)}-</span><span class="t">${esc(q[0])}</span><span class="m">(${mark})</span></div>
@@ -673,7 +709,7 @@ function paperAR(st,m,i,key){const sd=st.k+i;let n=0;const o=[];const q=x=>{n++;
    <div style="padding-right:34px">${m.wr.c.map((c,j)=>`<div>(${LET[j]}) ${esc(c)}</div>`).join('')}</div>
    ${key?`<div class="ans">توزيع الدرجة: المحتوى والأفكار وعناصر نوع الكتابة (٤) – التنظيم: مقدمة وعرض وخاتمة وترابط الفقرات (٣) – سلامة اللغة والأسلوب (٣) – الإملاء وعلامات الترقيم ووضوح الخط (٢).</div>`:lines(14)}</div>`);
   o.push(`<div class="end">انتهت الأسئلة — مع تمنياتنا بالتوفيق</div>`);
-  return o.join('');}
+  return o[0]+'<div class="pbody">'+o.slice(1).join('')+'</div>';}
 
 
 /* امتحان الابتدائي (٤٠ درجة) */
@@ -706,7 +742,7 @@ function paperPR(st,m,i,key){const sd=st.k+i;let n=0;const o=[];const q=()=>++n;
    <div style="padding-right:34px">${m.wr.c.map((c,j)=>`<div>(${LET[j]}) ${esc(c)}</div>`).join('')}</div>
    ${key?`<div class="ans">توزيع الدرجة: الالتزام بشكل الرسالة الرسمية أو اليوميات (التاريخ – التحية – العرض – الختام) (٢) – الأفكار وترابطها (٢) – سلامة اللغة والإملاء وعلامات الترقيم (٢).</div>`:lines(9)}</div>`);
   o.push(`<div class="end">انتهت الأسئلة — مع تمنياتنا بالتوفيق</div>`);
-  return o.join('');}
+  return o[0]+'<div class="pbody">'+o.slice(1).join('')+'</div>';}
 
 function paperSS(st,m,i,key){const sd=st.k+i;const o=[];
   o.push(paperHead(st,i,key));
@@ -723,7 +759,7 @@ function paperSS(st,m,i,key){const sd=st.k+i;const o=[];
   o.push(`<div class="sub2">(ج) اكتب المصطلح الدال على كل عبارة:</div>`);
   m.term.forEach((x,j)=>o.push(`<div class="q"><div class="qh"><span class="n">${N(j+1)}-</span><span class="t">${esc(x[0])}</span><span class="m">(درجة)</span></div>${key?`<div class="ans">${esc(x[1])}</div>`:`<div class="tline"><span></span></div>`}</div>`));
   o.push(`<div class="end">انتهت الأسئلة — مع تمنياتنا بالتوفيق</div>`);
-  return o.join('');}
+  return o[0]+'<div class="pbody">'+o.slice(1).join('')+'</div>';}
 
 function vExam(k,i){const st=SETS.find(x=>x.k===k);i=Number(i);const m=st&&st.list[i];if(!m)return vMissing();const u=usedMap()[k+'_'+i];const key=exMode==='a';
   return `<div class="topbar noprint"><div class="row"><button class="iconbtn" data-back aria-label="رجوع">${ICON.back}</button>
@@ -731,8 +767,23 @@ function vExam(k,i){const st=SETS.find(x=>x.k===k);i=Number(i);const m=st&&st.li
    <button class="iconbtn" data-act="exPrint" aria-label="طباعة أو حفظ PDF" style="background:var(--act);color:var(--acd)">${ICON.print}</button></div>
    <div class="segbar"><button class="${key?'':'on'}" data-act="exMode" data-id="q">ورقة الأسئلة</button><button class="${key?'on':''}" data-act="exMode" data-id="a">نموذج الإجابة</button></div>
    <div class="row" style="gap:8px">${u?`<span class="chip ac grow">اتستخدم ${u.note?'مع '+esc(u.note):''} · ${esc(fmtDate(u.d))}</span><button class="mini" style="background:var(--soft)" data-act="exUnuse" data-id="${k}_${i}">إلغاء</button>`:`<button class="mini grow" style="background:var(--soft);min-height:36px" data-act="exUse" data-id="${k}_${i}">علّم النموذج ده إنه اتستخدم</button>`}</div></div>
+  <p class="hint noprint" style="margin:10px 16px 0;line-height:1.7">الامتحان بيتطبع في صفحتين بالظبط. في شاشة الطباعة اختار <b>«الطباعة على الوجهين»</b> (Two-sided) علشان يطلع في ورقة واحدة وش وضهر.</p>
   <div class="paperwrap"><div class="paper" id="paper">${st.type==='ar'?paperAR(st,m,i,key):st.type==='pr'?paperPR(st,m,i,key):paperSS(st,m,i,key)}</div></div>`;}
 
+
+/* يختار أكبر حجم خط يخلّي الامتحان في صفحتين A4 (عمودين في كل صفحة) */
+function fitPaper(){const paper=document.getElementById('paper');if(!paper)return;
+  const PAGE_H=1047,COL_W=349,FULL_W=718;
+  const head=paper.firstElementChild,body=paper.querySelector('.pbody');if(!body)return;
+  const m=document.createElement('div');m.className='paper measure';document.body.appendChild(m);
+  const hm=document.createElement('div');hm.className='paper measure';hm.style.width=FULL_W+'px';document.body.appendChild(hm);
+  m.innerHTML=body.outerHTML;hm.innerHTML=paper.innerHTML.split('<div class="pbody">')[0];
+  let best=0.8;
+  for(let k=1.5;k>=0.8;k-=0.04){m.style.setProperty('--k',k);hm.style.setProperty('--k',k);
+    const bh=m.scrollHeight,hh=hm.scrollHeight+6;const cap=2*(PAGE_H-hh)+2*PAGE_H;
+    if(bh<=cap*0.9){best=k;break;}}
+  m.remove();hm.remove();paper.style.setProperty('--k',best.toFixed(2));}
+window.addEventListener('beforeprint',fitPaper);
 function exUseSheet(id){const gs=activeGroups();
   sheet(`<h3>اتستخدم مع مين؟</h3><div class="fld"><label for="euN">المجموعة أو ملاحظة <span class="hint">(اختياري)</span></label>
    <input id="euN" list="euL" placeholder="مثلًا: مجموعة الأحد"><datalist id="euL">${gs.map(g=>`<option value="${esc(groupTitle(g))}">`).join('')}</datalist></div>
@@ -873,6 +924,7 @@ function render(){route=location.hash||'#home';const p=route.slice(1).split('/')
   app.innerHTML=html;if(kept){window.scrollTo(0,y);const n=app.querySelector('.sch');if(n&&sc)n.scrollLeft=sx;}else window.scrollTo(0,0);render.keep=false;
   const sq=document.getElementById('sq');if(sq){sq.oninput=()=>{ui.sQuery=sq.value;document.getElementById('slist').innerHTML=studentsList();};}
   const fi=document.getElementById('impFile');if(fi)fi.onchange=()=>{const f=fi.files[0];fi.value='';importFile(f);};
+  if(document.getElementById('paper'))fitPaper();
   const nl=document.getElementById('nowLine');if(nl&&!kept)nl.scrollIntoView({inline:'center',block:'nearest'});}
 const rerenderKeep=()=>{render.keep=true;render();};
 
@@ -896,7 +948,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-go]
    case'cell':cellSheet(Number(el.dataset.d),el.dataset.t);break;
    case'delSession':await deleteSession();break;
    case'exMode':exMode=id;rerenderKeep();break;
-   case'exPrint':try{window.print();}catch(e){toast('الطباعة مش متاحة هنا — جرّبها من التطبيق المثبّت');}break;
+   case'exPrint':fitPaper();try{window.print();}catch(e){toast('الطباعة مش متاحة هنا — جرّبها من التطبيق المثبّت');}break;
    case'exUse':exUseSheet(id);break;
    case'exUnuse':{const m=Object.assign({},usedMap());delete m[id];await setSetting('examUsed',m);rerenderKeep();break;}
    case'revOpen':askPin();break;
@@ -958,7 +1010,7 @@ async function importFile(f){if(!f)return;let data;try{data=JSON.parse(await f.t
   await loadAll();await migrate();toast('اترجعت البيانات ✓');go('#home');}
 
 /* ================= التشغيل ================= */
-const APP_VERSION='1.4.0';
+const APP_VERSION='1.4.1';
 (async()=>{try{db=await openDB();await loadAll();await migrate();}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
