@@ -272,6 +272,29 @@ async function putMany(store,list){await tx(store,'readwrite',st=>{list.forEach(
   list.forEach(obj=>{const arr=S[store];const i=arr.findIndex(x=>x.id===obj.id);if(i>=0)arr[i]=obj;else arr.push(obj);});}
 async function loadAll(){for(const s of STORES){const rows=await getAll(s);if(s==='settings'){S.settings={};rows.forEach(r=>S.settings[r.key]=r.value);}else S[s]=rows;}}
 const setSetting=(key,value)=>put('settings',{key,value});
+/* ===== القاعدة: الحصة بتتسجل لوحدها أول ما معادها ييجي (الكل حاضر والكل دافع) إلا لو اتلغت ===== */
+const cancelKey=(gid,date)=>gid+'|'+date;
+const isCancelled=(gid,date)=>(S.settings.cancels||[]).includes(cancelKey(gid,date));
+async function setCancel(gid,date,on){let c=(S.settings.cancels||[]).filter(x=>x!==cancelKey(gid,date));if(on)c.push(cancelKey(gid,date));await setSetting('cancels',c.slice(-1000));}
+/* أقرب مرة جاية للمعاد ده (النهارده لو اليوم النهارده) */
+function nextDateOf(day){const d=new Date();while(d.getDay()!==day)d.setDate(d.getDate()+1);return dkey(d);}
+let autoBusy=false;
+async function autoSessions(){if(autoBusy)return 0;autoBusy=true;try{
+  const t=today();if(!S.settings.autoFrom)await setSetting('autoFrom',t);
+  const nowT=Date.now();const newS=[],newA=[],gUpd=[];
+  for(const g0 of activeGroups()){let g=g0;const sl=slotsOf(g);if(!sl.length)continue;
+    let start=S.settings.autoFrom;if(g.createdAt){const c=dkey(new Date(g.createdAt));if(c>start)start=c;}
+    const d=new Date(start+'T00:00:00');
+    for(let k=0;k<400&&dkey(d)<=t;k++,d.setDate(d.getDate()+1)){const dk=dkey(d);
+      const s=sl.filter(x=>x.day===d.getDay()).sort((a,b)=>toMin(a.time)-toMin(b.time))[0];if(!s)continue;
+      const at=new Date(dk+'T'+(s.time||'16:00')).getTime();if(at>nowT)continue;
+      if(sessionFor(g.id,dk)||isCancelled(g.id,dk)||newS.some(x=>x.groupId===g.id&&x.date===dk))continue;
+      const sid=uid(),price=Number(g.price)||0;let note='';
+      if(g.nextNote&&g.nextNote.createdAt<at){note=g.nextNote.text;g=Object.assign({},g);delete g.nextNote;gUpd.push(g);}
+      newS.push({id:sid,groupId:g.id,date:dk,price,note,auto:true,createdAt:nowT,updatedAt:nowT});
+      studentsOf(g.id).filter(st=>!st.createdAt||st.createdAt<=at+864e5).forEach(st=>newA.push({id:sid+'_'+st.id,sessionId:sid,groupId:g.id,studentId:st.id,date:dk,present:true,paid:true,amount:price,paidAt:at}));}}
+  if(newS.length){await putMany('sessions',newS);if(newA.length)await putMany('attendance',newA);if(gUpd.length)await putMany('groups',gUpd);}
+  return newS.length;}finally{autoBusy=false;}}
 
 /* ================= أدوات ================= */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -516,7 +539,7 @@ function tabs(active){const t=[['#home','الرئيسية','home'],['#schedule',
 
 /* كارت المجموعة: لو اتبعت يوم معيّن بيبيّن معاد اليوم ده وحالة حصته */
 function groupCard(g,dateKey,slot){const sl=slot||slotsOf(g)[0];const tm=fmtTime(sl&&sl.time);const cnt=studentsOf(g.id).length;let status='';
-  if(dateKey){const ss=sessionFor(g.id,dateKey);status=ss?'<span class="st" style="color:var(--ok)">اتسجلت ✓</span>':'<span class="st" style="color:var(--warn)">لسه</span>';}
+  if(dateKey){const ss=sessionFor(g.id,dateKey);status=ss?'<span class="st" style="color:var(--ok)">اتسجلت ✓</span>':isCancelled(g.id,dateKey)?'<span class="st" style="color:var(--bad)">اتلغت</span>':'<span class="st" style="color:var(--muted)">جاية</span>';}
   return `<button class="card" data-go="#group/${g.id}"><div class="tile ${g.subject==='دراسات'?'ds':''}">${tm.t}<small>${tm.p}</small></div>
    <div class="grow"><div class="cname">${esc(groupTitle(g))}</div><div class="meta"><span class="chip">${levelBars(g)} ${esc(groupKind(g))}</span><span>${N(cnt)} طالب</span></div>
    ${dateKey?'':`<div class="meta">${esc(slotsText(g))}</div>`}
@@ -592,6 +615,9 @@ function slotSheet(gid,day,time){const g=groupById(gid);if(!g)return;const t=fmt
   <div class="row" style="gap:8px;margin-bottom:12px">
    ${isToday?`<button class="btn grow" id="ssSess">${sessionFor(gid,today())?'تعديل حصة النهارده':'تسجيل حصة النهارده'}</button>`:''}
    <button class="btn sec2 grow" id="ssOpen">فتح المجموعة</button></div>
+  ${(()=>{const nd=nextDateOf(day);const c=isCancelled(gid,nd);const lbl=(nd===today()?'حصة النهارده':'حصة '+DAYS[day]+' الجاي')+' ('+fmtDate(nd)+')';
+    return `<div class="box row" style="margin:0 0 12px;gap:8px;justify-content:space-between;${c?'background:var(--badt)':''}"><span style="font-size:13px">${c?'<b style="color:var(--bad)">ملغية:</b> ':''}${esc(lbl)}</span>
+    <button class="btn ${c?'':'danger'}" id="ssCancel" data-nd="${nd}" style="flex-shrink:0;padding:8px 14px">${c?'رجّعها':'إلغاء الحصة دي'}</button></div>`;})()}
   <div class="box" style="margin:0 0 12px;background:var(--soft)"><div class="fld" style="margin-bottom:8px"><label>المعاد ده</label>
    <div class="slotrow" style="margin:0"><select id="ssDay" aria-label="اليوم">${WEEK.map(d=>`<option value="${d}" ${d===day?'selected':''}>${DAYS[d]}</option>`).join('')}</select><input id="ssTime" type="time" value="${esc(time)}" aria-label="المعاد"></div></div>
    <div class="note" id="ssClash" style="display:none;margin-bottom:8px;background:var(--badt);color:var(--bad)"></div>
@@ -600,6 +626,13 @@ function slotSheet(gid,day,time){const g=groupById(gid);if(!g)return;const t=fmt
   <p class="hint" style="margin:10px 0 0">أي تغيير هنا بيتعدّل في المجموعة نفسها. المعاد الحالي: ${DAYS[day]} ${t.t} ${t.p}</p>`,el=>{
     el.querySelector('#ssOpen').onclick=()=>{closeSheet();go('#group/'+gid);};
     const ss=el.querySelector('#ssSess');if(ss)ss.onclick=()=>{closeSheet();go('#session/'+gid);};
+    el.querySelector('#ssCancel').onclick=async e=>{const nd=e.currentTarget.dataset.nd;closeSheet();
+      if(isCancelled(gid,nd)){await setCancel(gid,nd,false);await autoSessions();toast('رجعت الحصة');rerenderKeep();return;}
+      const ex=sessionFor(gid,nd);
+      if(ex){const at=attOf(ex.id);if(!(await confirmBox('إلغاء الحصة دي؟',`حصة ${fmtDate(nd)} اتسجلت — هتتشال هي وحضورها ومدفوعاتها.`,'إلغاء الحصة',true)))return;
+        await tx('attendance','readwrite',st=>{at.forEach(a=>st.delete(a.id));});await tx('sessions','readwrite',st=>st.delete(ex.id));
+        S.attendance=S.attendance.filter(a=>a.sessionId!==ex.id);S.sessions=S.sessions.filter(x=>x.id!==ex.id);}
+      await setCancel(gid,nd,true);toast('اتلغت الحصة — مش هتتسجل');rerenderKeep();};
     el.querySelector('#ssSave').onclick=async()=>{const nd=Number(el.querySelector('#ssDay').value),nt=el.querySelector('#ssTime').value;if(!nt){toast('اختار المعاد');return;}
       if(nd===day&&nt===time){closeSheet();return;}
       const cl=clashesFor(gid,nd,nt,durOf(g));const cb=el.querySelector('#ssClash');const key=nd+'|'+nt;
@@ -828,7 +861,7 @@ function vSession(gid,sid){const g=groupById(gid);if(!g)return vMissing();
     const base=s?s:{id:null,date:today(),price:g.price};
     const prev=s?attOf(s.id):[];
     const ids=new Set(studentsOf(gid).map(x=>x.id));prev.forEach(a=>ids.add(a.studentId));
-    const entries={};[...ids].forEach(i=>{const a=prev.find(x=>x.studentId===i);entries[i]={present:a?a.present:null,paid:a?a.paid:false};});
+    const entries={};[...ids].forEach(i=>{const a=prev.find(x=>x.studentId===i);entries[i]={present:a?a.present:true,paid:a?a.paid:true};});
     const nn=!s&&g.nextNote?g.nextNote:null;
     draft={gid,sid:s&&s.id,date:base.date,price:Number(base.price)||0,entries,dirty:false,note:s?(s.note||''):(nn?nn.text:''),noteFrom:nn?nn.createdAt:null};}
   const d=draft;const list=Object.keys(d.entries).map(id=>studentById(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
@@ -839,14 +872,14 @@ function vSession(gid,sid){const g=groupById(gid);if(!g)return vMissing();
    <div class="pricebar"><span class="sub" style="color:var(--acd)">سعر الحصة</span><div class="row"><b>${money(d.price)}</b><button class="mini" data-act="sessPrice">تعديل</button></div></div>
    <div class="counts"><div class="c-ok"><b>${N(pc)}</b> حاضر</div><div class="c-bad"><b>${N(ac)}</b> غايب</div><div class="c-blue"><b>${N(pd)}</b> دفعوا</div></div></div>
   ${d.note?`<div style="padding:12px 16px 0"><div class="note">${ICON.pin}<div class="nt"><b>الحصة دي</b>${esc(d.note)}</div></div></div>`:''}
-  ${list.length?`<div class="sec" style="padding-top:12px"><span class="hint">${N(list.length-pc-ac)} لسه ما اتعلّمش</span><button class="link" data-act="allPresent">الكل حاضر</button></div>
+  ${list.length?`<div class="sec" style="padding-top:12px"><span class="hint">${list.length-pc-ac?N(list.length-pc-ac)+' لسه ما اتعلّمش':'الكل حاضر ودافع تلقائي — علّم الغايب واللي مدفعش بس'}</span>${list.length-pc-ac?'<button class="link" data-act="allPresent">الكل حاضر</button>':''}</div>
   <div class="list">${list.map(x=>{const e=E[x.id];const pcls=e.present===true?'p':e.present===false?'a':'u';const plab=e.present===true?'حاضر':e.present===false?'غايب':'—';
    return `<div class="srow"><div class="avatar">${esc(x.name.charAt(0))}</div><div class="nm">${esc(x.name)}</div>
     <button class="tg ${pcls}" data-act="tp" data-id="${x.id}">${plab}</button>
     <button class="tg ${e.present?(e.paid?'paid':'unpaid'):'ph'}" data-act="tpay" data-id="${x.id}" ${e.present?'':'tabindex="-1" aria-hidden="true"'}>${e.paid?'دفع':'لم يدفع'}</button></div>`;}).join('')}</div>`:
    `<div class="empty">مفيش طلاب في المجموعة.<button class="btn" data-act="addToGroup" data-id="${gid}">+ إضافة طلاب</button></div>`}
   <div style="padding:14px 20px 0">${g.nextNote&&g.nextNote.createdAt!==d.noteFrom?noteBox(g):`<button class="addnote" data-act="note" data-id="${gid}">+ ملاحظة للحصة الجاية (مراجعة، امتحان…)</button>`}</div>
-  ${d.sid?`<div style="padding:16px 20px 0;text-align:center"><button class="link" style="color:var(--bad)" data-act="delSession">حذف الحصة دي</button></div>`:''}
+  <div style="padding:16px 20px 0;text-align:center"><button class="link" style="color:var(--bad)" data-act="delSession">الحصة دي اتلغت (ماتمتش)</button></div>
   <div style="height:110px"></div>
   <div class="footer"><div class="in"><div class="grow"><div class="l">محصّل الحصة</div><div class="v">${money(pd*d.price)}</div></div><button class="btn" data-act="saveSession">حفظ الحصة</button></div></div>`;}
 
@@ -956,7 +989,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-go]
    case'revOpen':askPin();break;
    case'revClose':ui.revOpen=false;rerenderKeep();break;
    case'changePin':changePin();break;
-   case'tp':{const en=draft.entries[id];en.present=en.present===true?false:true;if(!en.present)en.paid=false;draft.dirty=true;rerenderKeep();break;}
+   case'tp':{const en=draft.entries[id];en.present=en.present===true?false:true;en.paid=en.present;draft.dirty=true;rerenderKeep();break;}
    case'tpay':{const en=draft.entries[id];if(!en.present)break;en.paid=!en.paid;draft.dirty=true;rerenderKeep();break;}
    case'allPresent':Object.values(draft.entries).forEach(en=>{en.present=true;});draft.dirty=true;rerenderKeep();break;
    case'sessPrice':sheet(`<h3>سعر الحصة دي</h3><div class="fld"><label for="pp">السعر (ج.م)</label><input id="pp" type="number" inputmode="numeric" value="${draft.price}"></div><p class="hint" style="margin-top:-6px">التعديل ده للحصة دي بس. لو عاوز تغيّر سعر المجموعة على طول عدّله من صفحة المجموعة.</p><div class="acts"><button class="btn sec2" id="ppc">إلغاء</button><button class="btn" id="ppo">تم</button></div>`,s=>{
@@ -979,7 +1012,7 @@ async function saveSession(){const d=draft;const ids=Object.keys(d.entries);
   if(unmarked.length&&!(await confirmBox('في طلاب ما اتعلّموش','عدد '+N(unmarked.length)+' طالب لسه ما اتحددش حضورهم — هيتسجلوا غياب. نكمّل؟','حفظ')))return;
   const sid=d.sid||uid();const old=S.sessions.find(x=>x.id===sid);
   const sess={id:sid,groupId:d.gid,date:d.date,price:d.price,note:d.note||'',createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};
-  await put('sessions',sess);
+  await put('sessions',sess);if(isCancelled(d.gid,d.date))await setCancel(d.gid,d.date,false);
   const gg=groupById(d.gid);if(gg&&gg.nextNote&&d.noteFrom&&gg.nextNote.createdAt===d.noteFrom){const o=Object.assign({},gg);delete o.nextNote;await put('groups',o);}
   const now=Date.now();const prevAtt=attOf(sid);
   const recs=ids.filter(i=>studentById(i)).map(i=>{const e=d.entries[i];const p=prevAtt.find(x=>x.studentId===i);const present=e.present===true;const paid=present&&e.paid;
@@ -988,12 +1021,15 @@ async function saveSession(){const d=draft;const ids=Object.keys(d.entries);
   leaveSession(d.gid);}
 function leaveSession(gid){if(cameFrom==='#group/'+gid&&history.length>1){cameFrom='';history.back();}else{history.replaceState(null,'','#group/'+gid);render();}}
 /* حذف حصة اتسجلت بالغلط (هي وحضورها ومدفوعاتها) */
-async function deleteSession(){const d=draft;if(!d||!d.sid)return;const s=S.sessions.find(x=>x.id===d.sid);if(!s)return;
+async function deleteSession(){const d=draft;if(!d)return;
+  if(!d.sid){if(!(await confirmBox('الحصة دي اتلغت؟',`حصة ${fmtDate(d.date)} مش هتتسجل ومحدش هيتحسب عليها.`,'أيوه اتلغت',true)))return;
+    await setCancel(d.gid,d.date,true);draft=null;toast('اتلغت الحصة');leaveSession(d.gid);return;}
+  const s=S.sessions.find(x=>x.id===d.sid);if(!s)return;
   const at=attOf(s.id);const paid=at.filter(a=>a.paid).reduce((x,a)=>x+(Number(a.amount)||0),0);
-  if(!(await confirmBox('حذف الحصة دي؟',`حصة ${fmtDate(s.date)} هتتمسح هي وحضورها${paid?' ومدفوعاتها ('+money(paid)+')':''}. الحذف ده مش بيرجع.`,'حذف الحصة',true)))return;
+  if(!(await confirmBox('إلغاء الحصة دي؟',`حصة ${fmtDate(s.date)} هتتشال هي وحضورها${paid?' ومدفوعاتها ('+money(paid)+')':''}، ومش هتتسجل تلقائي تاني.`,'إلغاء الحصة',true)))return;
   await tx('attendance','readwrite',st=>{at.forEach(a=>st.delete(a.id));});await tx('sessions','readwrite',st=>st.delete(s.id));
-  S.attendance=S.attendance.filter(a=>a.sessionId!==s.id);S.sessions=S.sessions.filter(x=>x.id!==s.id);
-  draft=null;toast('اتمسحت الحصة');leaveSession(d.gid);}
+  S.attendance=S.attendance.filter(a=>a.sessionId!==s.id);S.sessions=S.sessions.filter(x=>x.id!==s.id);await setCancel(s.groupId,s.date,true);
+  draft=null;toast('اتلغت الحصة');leaveSession(d.gid);}
 
 /* ================= النسخ الاحتياطي ================= */
 async function exportData(){const data={app:'hesasy',version:1,exportedAt:new Date().toISOString(),groups:S.groups,students:S.students,sessions:S.sessions,attendance:S.attendance,settings:Object.entries(S.settings).filter(([k])=>k!=='lastBackup').map(([key,value])=>({key,value}))};
@@ -1012,10 +1048,12 @@ async function importFile(f){if(!f)return;let data;try{data=JSON.parse(await f.t
   await loadAll();await migrate();toast('اترجعت البيانات ✓');go('#home');}
 
 /* ================= التشغيل ================= */
-const APP_VERSION='1.5.1';
-(async()=>{try{db=await openDB();await loadAll();await migrate();}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
+const APP_VERSION='1.6.0';
+(async()=>{try{db=await openDB();await loadAll();await migrate();try{await autoSessions();}catch(e){}}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
+  const autoTick=async()=>{try{if(await autoSessions()&&!draft&&!document.querySelector('.sheet'))rerenderKeep();}catch(e){}};
+  setInterval(autoTick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoTick();});
   try{document.fonts.ready.then(()=>{if((location.hash||'').startsWith('#schedule'))rerenderKeep();});}catch(e){}
   if('serviceWorker' in navigator&&location.protocol==='https:'){try{const reg=await navigator.serviceWorker.register('sw.js');
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('في تحديث جديد — اقفل التطبيق وافتحه تاني');});});}catch(e){}}
