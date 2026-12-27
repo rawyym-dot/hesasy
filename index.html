@@ -146,11 +146,13 @@ nav.tabs a.on{color:var(--acd);font-weight:700}
 .sch .track{position:relative;border-top:1px solid var(--soft)}
 .sch .track.today{background:#F5FBFB}
 .sch .cell{position:absolute;top:0;bottom:0;border:none;border-right:1px dashed #EEF0F3;background:transparent;padding:0}
+.sch .cell.half{border-right:1px dotted #F4F5F7}
 .sch .cell:active{background:var(--act)}
 .sch .blk{position:absolute;border:none;border-radius:8px;padding:4px 5px;text-align:right;overflow:hidden;display:flex;flex-direction:column;gap:0;font-size:10px;line-height:13px;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .sch .blk b{font-size:11px;line-height:15px;display:block;white-space:normal;overflow-wrap:anywhere}
 .sch .blk span{display:block;white-space:normal;overflow-wrap:anywhere}
 .sch .blk.ar{background:#D9F0F2;color:#08525A}.sch .blk.ds{background:#FDE7D3;color:#7A3410}
+.sch .blk.sm{padding:4px 2px;text-align:center}.sch .blk.sm b{font-size:9.5px;line-height:13px;overflow-wrap:normal;word-break:keep-all}.sch .blk.sm span{font-size:8.5px;line-height:11px}
 .sch .blk.clash{outline:2px solid var(--bad);outline-offset:-2px}
 .sch .now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:2;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:10px;padding:8px 14px;font-size:11px;color:var(--muted);align-items:center}
@@ -379,7 +381,7 @@ function groupForm(g,preset){const isNew=!g;g=g||{subject:'عربي',stage:'اب
   <div class="fld" id="lvlWrap" style="${g.type==='تأسيس'?'':'display:none'}"><label>مستوى التأسيس</label>${segHtml('fLevel',LEVELS,g.level||'مبتدئ')}</div>
   <div class="fld"><label>المواعيد <span class="hint">(كل يوم بمعاده — بتظهر في الجدول)</span></label><div id="slots">${slotsOf(g).map(slotRow).join('')}</div>
    <button type="button" class="addnote" id="addSlot" style="border-color:#9ED3D8;color:var(--acd)">+ إضافة يوم</button></div>
-  <div class="fld"><label>مدة الحصة</label>${segHtml('fDur',[{v:45,l:'٤٥ د'},{v:60,l:'ساعة'},{v:90,l:'ساعة ونص'},{v:120,l:'ساعتين'}],durOf(g))}</div>
+  <div class="fld"><label>مدة الحصة</label>${segHtml('fDur',[{v:30,l:'نص ساعة'},{v:45,l:'٤٥ د'},{v:60,l:'ساعة'},{v:90,l:'ساعة ونص'},{v:120,l:'ساعتين'}],durOf(g))}</div>
   <div class="fld"><label for="fPrice">سعر الحصة (ج.م)</label><input id="fPrice" type="number" inputmode="numeric" min="0" value="${esc(g.price)}"></div>
   <div class="fld"><label for="fName">اسم مخصص <span class="hint">(اختياري — لو سبته فاضي هيتكتب تلقائي)</span></label><input id="fName" value="${esc(g.name)}" placeholder="مثلًا: مجموعة السبت الصبح"></div>
   <div class="note" id="clash" style="display:none;margin-bottom:12px;background:var(--badt);color:var(--bad)"></div>
@@ -566,15 +568,15 @@ function vSchedule(){const COLW=84,LBL=50;const items=weekItems();
     const ends=[];its.forEach(x=>{let l=ends.findIndex(e=>e<=x.a);if(l<0){l=ends.length;ends.push(0);}ends[l]=x.b;x.lane=l;});
     its.forEach(x=>{x.clash=its.some(y=>y!==x&&x.a<y.b&&y.a<x.b);if(x.clash)clashN++;});
     const nL=Math.max(1,ends.length);
-    its.forEach(x=>{const w=Math.max(40,(x.b-x.a)/60*COLW-2)-10;const t1=fmtTime(x.s.time),t2=fmtTime(fromMin(x.b));const cnt=studentsOf(x.g.id).length;
-      x.w=w+10;x.l1=shortTitle(x.g);x.l2=x.g.type==='تأسيس'?'تأسيس '+(x.g.level||''):'عادية';x.l3=t1.t+(t1.p!==t2.p?'\u00a0'+t1.p:'')+'–'+t2.t+'\u00a0'+t2.p;x.l4=cnt?N(cnt)+' طالب':'';
-      const ww=w*0.92;x.h=9+wrapCount(x.l1,'700 11px '+FF,ww)*15+[x.l2,x.l3,x.l4].filter(Boolean).reduce((a,l)=>a+wrapCount(l,'400 10px '+FF,ww)*13,0);});
+    its.forEach(x=>{x.sm=(x.b-x.a)<45;const w=Math.max(40,(x.b-x.a)/60*COLW-2)-(x.sm?4:10);const t1=fmtTime(x.s.time),t2=fmtTime(fromMin(x.b));const cnt=studentsOf(x.g.id).length;
+      x.w=w+(x.sm?4:10);x.l1=shortTitle(x.g);x.l2=x.g.type==='تأسيس'?'تأسيس '+(x.g.level||''):'عادية';x.l3=t1.t+(t1.p!==t2.p?'\u00a0'+t1.p:'')+'–'+t2.t+'\u00a0'+t2.p;x.l4=cnt?N(cnt)+' طالب':'';
+      const ww=w*0.92;x.h=9+(x.sm?wrapCount(x.l1,'700 9.5px '+FF,ww)*13+[x.l2,x.l3,x.l4].filter(Boolean).reduce((a,l)=>a+wrapCount(l,'400 8.5px '+FF,ww)*11,0):wrapCount(x.l1,'700 11px '+FF,ww)*15+[x.l2,x.l3,x.l4].filter(Boolean).reduce((a,l)=>a+wrapCount(l,'400 10px '+FF,ww)*13,0));});
     const laneH=[];its.forEach(x=>{laneH[x.lane]=Math.max(laneH[x.lane]||0,x.h);});
     const laneTop=[];let acc=3;for(let l=0;l<nL;l++){laneTop[l]=acc;acc+=(laneH[l]||40)+3;}
     const ROWH=Math.max(56,acc);
-    const cells=hours.map(h=>{const t=fmtTime(fromMin(h*60));return `<button class="cell" style="right:${pos(h*60)}px;width:${COLW}px" data-act="cell" data-d="${d}" data-t="${fromMin(h*60)}" aria-label="إضافة حصة ${DAYS[d]} ${t.t} ${t.p}"></button>`;}).join('');
+    const cells=hours.flatMap(h=>[0,30].map(mm=>{const m=h*60+mm,t=fmtTime(fromMin(m));return `<button class="cell${mm?' half':''}" style="right:${pos(m)}px;width:${COLW/2}px" data-act="cell" data-d="${d}" data-t="${fromMin(m)}" aria-label="إضافة حصة ${DAYS[d]} ${t.t} ${t.p}"></button>`;})).join('');
     const blks=its.map(x=>{const t=fmtTime(x.s.time);const cnt=studentsOf(x.g.id).length;
-      return `<button class="blk ${x.g.subject==='دراسات'?'ds':'ar'} ${x.clash?'clash':''}" style="right:${pos(x.a)+1}px;width:${x.w}px;top:${laneTop[x.lane]}px;height:${laneH[x.lane]}px" data-act="slot" data-g="${x.g.id}" data-d="${d}" data-t="${x.s.time}" aria-label="${esc(groupTitle(x.g))} ${esc(x.l3)}">
+      return `<button class="blk${x.sm?' sm':''} ${x.g.subject==='دراسات'?'ds':'ar'} ${x.clash?'clash':''}" style="right:${pos(x.a)+1}px;width:${x.w}px;top:${laneTop[x.lane]}px;height:${laneH[x.lane]}px" data-act="slot" data-g="${x.g.id}" data-d="${d}" data-t="${x.s.time}" aria-label="${esc(groupTitle(x.g))} ${esc(x.l3)}">
         <b>${esc(x.l1)}</b><span>${esc(x.l2)}</span><span>${esc(x.l3)}</span>${x.l4?`<span>${esc(x.l4)}</span>`:''}</button>`;}).join('');
     const now=d===dow&&nowM>=h0*60&&nowM<=h1*60?`<div class="now" id="nowLine" style="right:${pos(nowM)}px"></div>`:'';
     return `<div style="display:flex"><div class="dl ${d===dow?'today':''}" style="width:${LBL}px;height:${ROWH}px;flex-shrink:0">${DAYS[d]}<small>${its.length?N(its.length)+' حصة':''}</small></div>
@@ -1010,7 +1012,7 @@ async function importFile(f){if(!f)return;let data;try{data=JSON.parse(await f.t
   await loadAll();await migrate();toast('اترجعت البيانات ✓');go('#home');}
 
 /* ================= التشغيل ================= */
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.5.1';
 (async()=>{try{db=await openDB();await loadAll();await migrate();}catch(e){app.innerHTML='<div class="empty" style="margin-top:40px">حصلت مشكلة في فتح البيانات على الجهاز.<br>'+esc(e&&e.message)+'</div>';return;}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
