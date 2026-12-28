@@ -1,6 +1,6 @@
 // حصصي — Service Worker
 // غيّر رقم الإصدار مع كل تحديث علشان الكاش القديم يتمسح
-const CACHE = 'hesasy-v1.6.0';
+const CACHE = 'hesasy-v1.7.0';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './exams-g1a.js', './exams-g1b.js', './exams-g2a.js', './exams-g2b.js', './exams-ss3a.js', './exams-ss3b.js', './exams-ar5a.js', './exams-ar5b.js'];
 
 self.addEventListener('install', e => {
@@ -27,3 +27,7 @@ self.addEventListener('fetch', e => {
     return res;
   }).catch(() => hit)));
 });
+
+/* الضغط على إشعار التذكير يفتح المجموعة */
+self.addEventListener('notificationclick',e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'./';
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if('focus' in w){w.navigate(url);return w.focus();}}return clients.openWindow(url);}));});
